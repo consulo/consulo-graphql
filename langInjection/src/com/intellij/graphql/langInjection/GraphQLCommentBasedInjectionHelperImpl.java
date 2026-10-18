@@ -9,18 +9,24 @@ package com.intellij.graphql.langInjection;
 
 import com.intellij.lang.jsgraphql.GraphQLLanguage;
 import com.intellij.lang.jsgraphql.ide.injection.GraphQLCommentBasedInjectionHelper;
-import com.intellij.psi.PsiElement;
-import org.intellij.plugins.intelliLang.inject.InjectorUtils;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.inject.advanced.BaseInjection;
+import consulo.language.inject.advanced.InjectorUtils;
+import consulo.language.psi.PsiElement;
+import consulo.util.lang.ref.SimpleReference;
 
 /**
  * Detects manual GraphQL injections using IntelliLang <code>language=GraphQL</code> injection comments.
  */
+@ExtensionImpl
 public final class GraphQLCommentBasedInjectionHelperImpl implements GraphQLCommentBasedInjectionHelper {
 
   @Override
-  public boolean isGraphQLInjectedUsingComment(@NotNull PsiElement host) {
-    final InjectorUtils.CommentInjectionData injectionData = InjectorUtils.findCommentInjectionData(host, true, null);
+  @RequiredReadAction
+  public boolean isGraphQLInjectedUsingComment(PsiElement host) {
+    final BaseInjection injectionData =
+      InjectorUtils.findCommentInjection(host, GraphQLLanguage.INSTANCE.getID(), SimpleReference.create());
     if (injectionData == null) {
       return false;
     }

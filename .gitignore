@@ -10,7 +10,6 @@ js-graphql-intellij-plugin.jar
 # Package Files #
 *.jar
 !lib/*.jar
-!gradle/wrapper/gradle-wrapper.jar
 *.war
 *.ear
 
@@ -69,8 +68,6 @@ $RECYCLE.BIN/
 *.lnk
 resources/META-INF/dist/
 
-.gradle
-build
 
 # documentation website
 website/translated_docs

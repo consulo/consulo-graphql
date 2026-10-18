@@ -28,6 +28,8 @@
 
     <modules>
         <module>core</module>
+        <module>langInjection</module>
+        <module>yaml</module>
         <module>plugin</module>
     </modules>
 </project>

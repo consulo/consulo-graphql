@@ -1,2 +1,2 @@
-module consulo.graphql {
+open module consulo.graphql {
 }

@@ -35,6 +35,7 @@
                     <repositoryChannel>nightly</repositoryChannel>
                     <dependencies>
                         <dependency>consulo.json</dependency>
+                        <dependency>org.jetbrains.plugins.yaml</dependency>
                     </dependencies>
                     <packaging>
                         <skip>${dev.mode}</skip>
@@ -64,6 +65,16 @@
         <dependency>
             <groupId>${project.groupId}</groupId>
             <artifactId>consulo.graphql.core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>consulo.graphql.langInjection</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>consulo.graphql.yaml</artifactId>
             <version>${project.version}</version>
         </dependency>
 
