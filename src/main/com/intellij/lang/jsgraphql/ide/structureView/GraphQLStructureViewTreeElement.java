@@ -8,8 +8,6 @@
 package com.intellij.lang.jsgraphql.ide.structureView;
 
 import com.google.common.collect.Lists;
-import com.intellij.ide.structureView.StructureViewTreeElement;
-import com.intellij.ide.structureView.impl.common.PsiTreeElementBase;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgument;
 import com.intellij.lang.jsgraphql.psi.GraphQLArguments;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgumentsDefinition;
@@ -38,11 +36,12 @@ import com.intellij.lang.jsgraphql.psi.GraphQLTypeSystemDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypedOperationDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLUnionMembers;
 import com.intellij.lang.jsgraphql.psi.GraphQLUnionMembership;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiNameIdentifierOwner;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.fileEditor.structureView.StructureViewTreeElement;
+import consulo.language.editor.structureView.PsiTreeElementBase;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiNameIdentifierOwner;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
 
 import java.util.Collection;
 import java.util.List;
@@ -62,7 +61,7 @@ public class GraphQLStructureViewTreeElement extends PsiTreeElementBase<PsiEleme
   }
 
   @Override
-  public @NotNull Collection<StructureViewTreeElement> getChildrenBase() {
+  public Collection<StructureViewTreeElement> getChildrenBase() {
     final List<StructureViewTreeElement> children = Lists.newArrayList();
 
     // See GraphQLParser.bnf for structure reference
@@ -232,10 +231,10 @@ public class GraphQLStructureViewTreeElement extends PsiTreeElementBase<PsiEleme
   }
 
   @Override
-  public @Nullable String getPresentableText() {
+  public LocalizeValue getPresentableText() {
 
     if (element instanceof GraphQLSelectionSetOperationDefinition) {
-      return "anonymous query"; // "{}" selection as root, which corresponds to anonymous query
+      return LocalizeValue.localizeTODO("anonymous query"); // "{}" selection as root, which corresponds to anonymous query
     }
 
     if (element instanceof GraphQLInlineFragment) {
@@ -244,24 +243,24 @@ public class GraphQLStructureViewTreeElement extends PsiTreeElementBase<PsiEleme
       if (typeCondition != null && typeCondition.getTypeName() != null) {
         text += " " + typeCondition.getTypeName().getName();
       }
-      return text;
+      return LocalizeValue.of(text);
     }
 
     if (element instanceof GraphQLNamedElement) {
       String name = ((GraphQLNamedElement)element).getName();
       if (name == null && element instanceof GraphQLTypedOperationDefinition) {
-        return "anonymous query"; // "query(args) {}"
+        return LocalizeValue.localizeTODO("anonymous query"); // "query(args) {}"
       }
-      return name;
+      return LocalizeValue.ofNullable(name);
     }
 
     if (element instanceof PsiNameIdentifierOwner) {
       final PsiElement nameIdentifier = ((PsiNameIdentifierOwner)element).getNameIdentifier();
       if (nameIdentifier != null) {
-        return nameIdentifier.getText();
+        return LocalizeValue.of(nameIdentifier.getText());
       }
     }
 
-    return element.getText();
+    return LocalizeValue.of(element.getText());
   }
 }

@@ -7,24 +7,24 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
+import consulo.language.ast.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLElementTypes;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypedOperationDefinition;
 import com.intellij.lang.jsgraphql.schema.GraphQLSchemaProvider;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLSchema;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import com.intellij.psi.tree.IElementType;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.ast.IElementType;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GraphQLTypedOperationDefinitionMixin extends GraphQLNamedElementImpl
   implements GraphQLTypedOperationDefinition, GraphQLTypeScopeProvider {
-  public GraphQLTypedOperationDefinitionMixin(@NotNull ASTNode node) {
+  public GraphQLTypedOperationDefinitionMixin(ASTNode node) {
     super(node);
   }
 
   @Override
-  public GraphQLType getTypeScope() {
+  public @Nullable GraphQLType getTypeScope() {
     final GraphQLSchema schema = GraphQLSchemaProvider.getInstance(getProject()).getSchemaInfo(this).getSchema();
     final IElementType operationType = getOperationType().getNode().getFirstChildNode().getElementType();
     if (operationType == GraphQLElementTypes.QUERY_KEYWORD) {

@@ -1,15 +1,16 @@
 package com.intellij.lang.jsgraphql.ide.completion;
 
-import com.intellij.codeInsight.lookup.CharFilter;
-import com.intellij.codeInsight.lookup.Lookup;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.editor.completion.lookup.CharFilter;
+import consulo.language.editor.completion.lookup.Lookup;
 import com.intellij.lang.jsgraphql.psi.GraphQLFile;
-import com.intellij.psi.PsiFile;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.language.psi.PsiFile;
+import org.jspecify.annotations.Nullable;
 
+@ExtensionImpl
 public final class GraphQLCharFilter extends CharFilter {
   @Override
-  public @Nullable Result acceptChar(char c, int prefixLength, @NotNull Lookup lookup) {
+  public @Nullable Result acceptChar(char c, int prefixLength, Lookup lookup) {
     PsiFile file = lookup.getPsiFile();
     if (!(file instanceof GraphQLFile)) {
       return null;

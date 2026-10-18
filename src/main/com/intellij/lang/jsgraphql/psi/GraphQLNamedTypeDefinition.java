@@ -7,7 +7,7 @@
  */
 package com.intellij.lang.jsgraphql.psi;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Implemented by named type system definitions, e.g. object/interface/input/enum/union/scalar definitions

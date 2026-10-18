@@ -1,7 +1,6 @@
 package com.intellij.lang.jsgraphql.schema;
 
-import org.jetbrains.annotations.Nullable;
-
+import org.jspecify.annotations.Nullable;
 import java.util.Set;
 
 public final class GraphQLKnownTypes {

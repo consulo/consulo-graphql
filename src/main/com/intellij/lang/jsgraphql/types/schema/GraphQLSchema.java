@@ -27,13 +27,12 @@ import com.intellij.lang.jsgraphql.types.Internal;
 import com.intellij.lang.jsgraphql.types.PublicApi;
 import com.intellij.lang.jsgraphql.types.language.SchemaDefinition;
 import com.intellij.lang.jsgraphql.types.language.SchemaExtensionDefinition;
-import com.intellij.openapi.progress.ProgressManager;
-import com.intellij.util.containers.ContainerUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.application.progress.ProgressManager;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -339,12 +338,12 @@ public class GraphQLSchema {
     return description;
   }
 
-  public void addError(@NotNull GraphQLException error) {
+  public void addError(GraphQLException error) {
     errors.add(error);
   }
 
-  public @NotNull List<GraphQLException> getErrors() {
-    return ContainerUtil.unmodifiableOrEmptyList(errors);
+  public List<GraphQLException> getErrors() {
+    return Collections.unmodifiableList(errors);
   }
 
   /**

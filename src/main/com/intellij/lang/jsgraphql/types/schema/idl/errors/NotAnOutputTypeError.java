@@ -22,15 +22,14 @@ import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLUnexpectedT
 import com.intellij.lang.jsgraphql.types.Internal;
 import com.intellij.lang.jsgraphql.types.language.Type;
 import com.intellij.lang.jsgraphql.types.language.TypeDefinition;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static java.lang.String.format;
 
 @Internal
 public class NotAnOutputTypeError extends BaseError {
 
-  public NotAnOutputTypeError(@NotNull Type rawType, @NotNull TypeDefinition typeDefinition) {
+  public NotAnOutputTypeError(Type rawType, TypeDefinition typeDefinition) {
     super(rawType,
           format("The type '%s' is not an output type, but was used to declare the output type of a field", typeDefinition.getName()));
   }

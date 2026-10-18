@@ -8,23 +8,22 @@
 package com.intellij.lang.jsgraphql.ide.introspection;
 
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLConfigEndpoint;
-import com.intellij.openapi.project.Project;
-import org.jetbrains.annotations.NotNull;
+import consulo.project.Project;
 
 /**
  * Represents an executable introspection query against a GraphQL endpoint
  */
 public final class GraphQLIntrospectionTask implements Runnable {
 
-  @NotNull private final Project myProject;
-  @NotNull private final GraphQLConfigEndpoint myEndpoint;
+  private final Project myProject;
+  private final GraphQLConfigEndpoint myEndpoint;
 
-  public GraphQLIntrospectionTask(@NotNull Project project, @NotNull GraphQLConfigEndpoint endpoint) {
+  public GraphQLIntrospectionTask(Project project, GraphQLConfigEndpoint endpoint) {
     myProject = project;
     myEndpoint = endpoint;
   }
 
-  public @NotNull GraphQLConfigEndpoint getEndpoint() {
+  public GraphQLConfigEndpoint getEndpoint() {
     return myEndpoint;
   }
 

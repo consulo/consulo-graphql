@@ -10,6 +10,7 @@ package com.intellij.lang.jsgraphql.ide.documentation;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.commonmark.renderer.text.TextContentRenderer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Renders GraphQL documentation based on the CommonMark spec as either plain text or HTML.
@@ -39,7 +40,7 @@ public final class GraphQLDocumentationMarkdownRenderer {
    * @param description the markdown description to render as HTML
    * @return an HTML representation of the specified markdown
    */
-  public static String getDescriptionAsHTML(String description) {
+  public static @Nullable String getDescriptionAsHTML(@Nullable String description) {
     return description != null ? HTML_RENDERER.render(PARSER.parse(description.trim())) : null;
   }
 }

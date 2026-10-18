@@ -7,22 +7,22 @@
  */
 package com.intellij.lang.jsgraphql.ide.documentation;
 
-import com.intellij.navigation.ItemPresentation;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.impl.FakePsiElement;
-import kotlin.text.StringsKt;
-import org.jetbrains.annotations.Nullable;
-
-import javax.swing.Icon;
+import consulo.localize.LocalizeValue;
+import consulo.navigation.ItemPresentation;
+import consulo.language.psi.PsiElement;
+import consulo.language.impl.psi.FakePsiElement;
+import consulo.ui.image.Image;
+import org.jspecify.annotations.Nullable;
 
 final class GraphQLDocumentationPsiElement extends FakePsiElement {
-  private final PsiElement context;
+  private final @Nullable PsiElement context;
   private final String type;
-  private JSGraphQLDocItemPresentation itemPresentation;
+  private @Nullable JSGraphQLDocItemPresentation itemPresentation;
 
-  GraphQLDocumentationPsiElement(PsiElement context, String link) {
+  GraphQLDocumentationPsiElement(@Nullable PsiElement context, String link) {
     this.context = context;
-    this.type = StringsKt.substringAfterLast(link, "/", link);
+    int index = link.lastIndexOf('/');
+    this.type = index == -1 ? link : link.substring(index + 1);
   }
 
   public String getType() {
@@ -38,14 +38,14 @@ final class GraphQLDocumentationPsiElement extends FakePsiElement {
   }
 
   @Override
-  public PsiElement getParent() {
+  public @Nullable PsiElement getParent() {
     return context;
   }
 
   private class JSGraphQLDocItemPresentation implements ItemPresentation {
     @Override
-    public @Nullable String getPresentableText() {
-      return type;
+    public LocalizeValue getPresentableText() {
+      return LocalizeValue.of(type);
     }
 
     @Override
@@ -54,7 +54,7 @@ final class GraphQLDocumentationPsiElement extends FakePsiElement {
     }
 
     @Override
-    public @Nullable Icon getIcon(boolean unused) {
+    public @Nullable Image getIcon() {
       return null;
     }
   }

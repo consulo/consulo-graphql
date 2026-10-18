@@ -7,16 +7,17 @@
  */
 package com.intellij.lang.jsgraphql.ide.project;
 
-import com.intellij.ide.projectView.ProjectViewNestingRulesProvider;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.project.ui.view.tree.ProjectViewNestingRulesProvider;
 
 /**
  * Nests GraphQL files created using introspection under their source JSON files.
  */
+@ExtensionImpl
 public final class GraphQLIntrospectionProjectViewNestingRulesProvider implements ProjectViewNestingRulesProvider {
 
   @Override
-  public void addFileNestingRules(@NotNull Consumer consumer) {
+  public void addFileNestingRules(Consumer consumer) {
     consumer.addNestingRule(".json", ".json.graphql");
   }
 }

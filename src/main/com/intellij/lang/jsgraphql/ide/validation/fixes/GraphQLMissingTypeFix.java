@@ -7,28 +7,26 @@
  */
 package com.intellij.lang.jsgraphql.ide.validation.fixes;
 
-import com.intellij.codeInspection.LocalQuickFixAndIntentionActionOnPsiElement;
-import com.intellij.lang.jsgraphql.GraphQLBundle;
+import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import com.intellij.lang.jsgraphql.GraphQLLanguage;
+import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import com.intellij.lang.jsgraphql.psi.GraphQLDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLIdentifier;
 import com.intellij.lang.jsgraphql.psi.GraphQLInputValueDefinition;
-import com.intellij.openapi.editor.Document;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.editor.EditorModificationUtilEx;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiFileFactory;
-import com.intellij.psi.PsiWhiteSpace;
-import com.intellij.psi.codeStyle.CodeStyleManager;
-import com.intellij.psi.util.PsiEditorUtil;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.Nls;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.document.Document;
+import consulo.codeEditor.Editor;
+import consulo.codeEditor.util.EditorModificationUtil;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
+import consulo.util.lang.StringUtil;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiFileFactory;
+import consulo.language.psi.PsiWhiteSpace;
+import consulo.language.codeStyle.CodeStyleManager;
+import consulo.language.editor.util.PsiEditorUtil;
+import consulo.language.psi.util.PsiTreeUtil;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,25 +47,25 @@ public class GraphQLMissingTypeFix extends LocalQuickFixAndIntentionActionOnPsiE
     INPUT
   }
 
-  private GraphQLMissingTypeFix(@NotNull GraphQLIdentifier element, GraphQLTypeKind typeKind) {
+  private GraphQLMissingTypeFix(GraphQLIdentifier element, GraphQLTypeKind typeKind) {
     super(element);
     typeName = element.getText();
     this.typeKind = typeKind;
   }
 
   @Override
-  public @NotNull String getText() {
-    return GraphQLBundle.message("graphql.intention.name.add.missing.type", StringUtil.toLowerCase(typeKind.name()), this.typeName);
+  public LocalizeValue getText() {
+    return GraphQLLocalize.graphqlIntentionNameAddMissingType(StringUtil.toLowerCase(typeKind.name()), this.typeName);
   }
 
   @Override
-  public void invoke(@NotNull Project project,
-                     @NotNull PsiFile psiFile,
-                     @Nullable("is null when called from inspection") Editor editor,
-                     @NotNull PsiElement startElement,
-                     @NotNull PsiElement endElement) {
+  public void invoke(Project project,
+                     PsiFile psiFile,
+                     @Nullable Editor editor,
+                     PsiElement startElement,
+                     PsiElement endElement) {
     if (editor == null) {
-      editor = PsiEditorUtil.getInstance().findEditorByPsiElement(startElement);
+      editor = PsiEditorUtil.findEditor(startElement);
       if (editor == null) {
         return;
       }
@@ -100,12 +98,7 @@ public class GraphQLMissingTypeFix extends LocalQuickFixAndIntentionActionOnPsiE
 
     final String lineBefore = definition.getNextSibling() instanceof PsiWhiteSpace ? "" : "\n";
 
-    EditorModificationUtilEx.insertStringAtCaret(editor, lineBefore + "\n" + code + "\n", false, caretDelta);
-  }
-
-  @Override
-  public @Nls(capitalization = Nls.Capitalization.Sentence) @NotNull String getFamilyName() {
-    return GraphQLBundle.message("graphql.intention.create.missing.type.definition.family.name");
+    EditorModificationUtil.insertStringAtCaret(editor, lineBefore + "\n" + code + "\n", false, caretDelta);
   }
 
   public static List<GraphQLMissingTypeFix> getApplicableFixes(GraphQLIdentifier typeName) {

@@ -1,15 +1,18 @@
 package com.intellij.lang.jsgraphql;
 
-import com.intellij.openapi.Disposable;
-import com.intellij.openapi.components.Service;
-import com.intellij.openapi.components.Service.Level;
-import com.intellij.openapi.project.Project;
-import org.jetbrains.annotations.NotNull;
+import consulo.disposer.Disposable;
+import consulo.annotation.component.ComponentScope;
+import consulo.annotation.component.ServiceAPI;
+import consulo.annotation.component.ServiceImpl;
+import consulo.project.Project;
+import jakarta.inject.Singleton;
 
-@Service(Level.PROJECT)
+@ServiceAPI(ComponentScope.PROJECT)
+@ServiceImpl
+@Singleton
 public final class GraphQLPluginDisposable implements Disposable {
-  public static @NotNull Disposable getInstance(@NotNull Project project) {
-    return project.getService(GraphQLPluginDisposable.class);
+  public static Disposable getInstance(Project project) {
+    return project.getInstance(GraphQLPluginDisposable.class);
   }
 
   @Override

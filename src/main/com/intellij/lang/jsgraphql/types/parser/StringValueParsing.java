@@ -18,7 +18,6 @@
 package com.intellij.lang.jsgraphql.types.parser;
 
 import com.intellij.lang.jsgraphql.types.Internal;
-import org.jetbrains.annotations.NotNull;
 
 import java.io.StringWriter;
 import java.util.ArrayList;
@@ -33,7 +32,7 @@ public final class StringValueParsing {
   private static final String ESCAPED_TRIPLE_QUOTES = "\\\\\"\"\""; // ahh Java + Regex
   private static final String THREE_QUOTES = "\"\"\"";
 
-  public static @NotNull String parseTripleQuotedString(@NotNull String strText) {
+  public static String parseTripleQuotedString(String strText) {
     if (strText.length() <= 6) {
       return "";
     }
@@ -122,7 +121,7 @@ public final class StringValueParsing {
     return leadingWhitespace(str) == str.length();
   }
 
-  public static @NotNull String parseSingleQuotedString(@NotNull String string) {
+  public static String parseSingleQuotedString(String string) {
     if (string.length() <= 2) {
       return "";
     }

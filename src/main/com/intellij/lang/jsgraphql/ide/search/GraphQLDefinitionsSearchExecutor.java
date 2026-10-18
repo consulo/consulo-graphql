@@ -15,28 +15,31 @@ import com.intellij.lang.jsgraphql.psi.GraphQLObjectTypeExtensionDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeName;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeNameDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeSystemDefinition;
-import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.progress.ProgressManager;
-import com.intellij.openapi.util.Computable;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.util.Processor;
-import com.intellij.util.QueryExecutor;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.application.ReadAction;
+import consulo.application.progress.ProgressManager;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.search.DefinitionsScopedSearch;
+import consulo.language.psi.search.DefinitionsScopedSearchExecutor;
+import consulo.language.psi.util.PsiTreeUtil;
+
+import java.util.function.Predicate;
 
 /**
  * Provides a list of 'type' implementations for an 'interface' definition
  */
-public final class GraphQLDefinitionsSearchExecutor implements QueryExecutor<PsiElement, PsiElement> {
+@ExtensionImpl
+public final class GraphQLDefinitionsSearchExecutor implements DefinitionsScopedSearchExecutor {
 
   @Override
-  public boolean execute(@NotNull PsiElement queryParameters, @NotNull Processor<? super PsiElement> consumer) {
-    ApplicationManager.getApplication()
-      .runReadAction((Computable<Boolean>)() -> GraphQLDefinitionsSearchExecutor.doExecute(queryParameters, consumer));
+  public boolean execute(DefinitionsScopedSearch.SearchParameters queryParameters, Predicate<? super PsiElement> consumer) {
+    ReadAction.compute(() -> GraphQLDefinitionsSearchExecutor.doExecute(queryParameters.getElement(), consumer));
     return true;
   }
 
-  private static boolean doExecute(PsiElement sourceElement, final Processor<? super PsiElement> consumer) {
+  @RequiredReadAction
+  private static boolean doExecute(PsiElement sourceElement, final Predicate<? super PsiElement> consumer) {
 
     if (sourceElement instanceof GraphQLIdentifier && sourceElement.getParent() instanceof GraphQLTypeNameDefinition) {
       final GraphQLInterfaceTypeDefinition interfaceTypeDefinition =
@@ -53,13 +56,13 @@ public final class GraphQLDefinitionsSearchExecutor implements QueryExecutor<Psi
                 final GraphQLTypeNameDefinition typeNameDefinition =
                   ((GraphQLObjectTypeDefinition)typeSystemDefinition).getTypeNameDefinition();
                 if (typeNameDefinition != null) {
-                  consumer.process(typeNameDefinition.getNameIdentifier());
+                  consumer.test(typeNameDefinition.getNameIdentifier());
                 }
               }
               else if (typeSystemDefinition instanceof GraphQLObjectTypeExtensionDefinition) {
                 final GraphQLTypeName typeName = ((GraphQLObjectTypeExtensionDefinition)typeSystemDefinition).getTypeName();
                 if (typeName != null) {
-                  consumer.process(typeName.getNameIdentifier());
+                  consumer.test(typeName.getNameIdentifier());
                 }
               }
             }

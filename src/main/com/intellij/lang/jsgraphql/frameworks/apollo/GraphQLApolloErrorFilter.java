@@ -15,22 +15,23 @@ import com.intellij.lang.jsgraphql.psi.GraphQLField;
 import com.intellij.lang.jsgraphql.types.GraphQLError;
 import com.intellij.lang.jsgraphql.types.validation.ValidationError;
 import com.intellij.lang.jsgraphql.types.validation.ValidationErrorType;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.util.ObjectUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.project.Project;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.util.lang.ObjectUtil;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Apollo client 2.5 doesn't require sub selections for client fields
  */
+@ExtensionImpl
 public final class GraphQLApolloErrorFilter implements GraphQLErrorFilter {
 
   @Override
-  public boolean isInspectionSuppressed(@NotNull Project project,
-                                        @NotNull String toolId,
-                                        @NotNull PsiElement element) {
+  public boolean isInspectionSuppressed(Project project,
+                                        String toolId,
+                                        PsiElement element) {
     if (!toolId.equals(GraphQLUnresolvedReferenceInspection.SHORT_NAME)) return false;
 
     PsiElement parent = element.getParent();
@@ -42,8 +43,8 @@ public final class GraphQLApolloErrorFilter implements GraphQLErrorFilter {
   }
 
   @Override
-  public boolean isGraphQLErrorSuppressed(@NotNull Project project,
-                                          @NotNull GraphQLError error,
+  public boolean isGraphQLErrorSuppressed(Project project,
+                                          GraphQLError error,
                                           @Nullable PsiElement element) {
     if (!(error instanceof ValidationError)) {
       return false;
@@ -57,7 +58,7 @@ public final class GraphQLApolloErrorFilter implements GraphQLErrorFilter {
   }
 
   private boolean hasClientDirective(@Nullable PsiElement element) {
-    return hasClientDirective(ObjectUtils.tryCast(element, GraphQLField.class)) ||
+    return hasClientDirective(ObjectUtil.tryCast(element, GraphQLField.class)) ||
            hasClientDirective(PsiTreeUtil.getParentOfType(element, GraphQLDirectivesAware.class));
   }
 

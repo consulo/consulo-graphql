@@ -1,21 +1,20 @@
 package com.intellij.lang.jsgraphql.ide.completion;
 
-import com.intellij.codeInsight.AutoPopupController;
-import com.intellij.codeInsight.completion.AddSpaceInsertHandler;
-import com.intellij.codeInsight.completion.InsertHandler;
-import com.intellij.codeInsight.completion.PrioritizedLookupElement;
-import com.intellij.codeInsight.completion.util.ParenthesesInsertHandler;
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.codeInsight.lookup.LookupElementBuilder;
-import com.intellij.codeInsight.template.Template;
-import com.intellij.codeInsight.template.TemplateManager;
-import com.intellij.openapi.editor.Document;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.util.text.CharArrayUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.language.editor.AutoPopupController;
+import consulo.language.editor.completion.lookup.AddSpaceInsertHandler;
+import consulo.language.editor.completion.lookup.InsertHandler;
+import consulo.language.editor.completion.lookup.PrioritizedLookupElement;
+import consulo.language.editor.completion.lookup.ParenthesesInsertHandler;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.editor.completion.lookup.LookupElementBuilder;
+import consulo.language.editor.template.Template;
+import consulo.language.editor.template.TemplateManager;
+import consulo.document.Document;
+import consulo.codeEditor.Editor;
+import consulo.project.Project;
+import consulo.util.lang.StringUtil;
+import consulo.util.lang.CharArrayUtil;
+import org.jspecify.annotations.Nullable;
 
 public final class GraphQLCompletionUtil {
   private static final int DEFAULT_SYMBOL_PRIORITY = 5;
@@ -77,40 +76,40 @@ public final class GraphQLCompletionUtil {
   private GraphQLCompletionUtil() {
   }
 
-  public static @NotNull LookupElement createKeywordLookupElement(@NotNull GraphQLCompletionKeyword keyword) {
+  public static LookupElement createKeywordLookupElement(GraphQLCompletionKeyword keyword) {
     return createKeywordLookupElement(keyword.getText(), KEYWORD_PRIORITY, AddSpaceInsertHandler.INSTANCE_WITH_AUTO_POPUP);
   }
 
-  public static @NotNull LookupElement createContextKeywordLookupElement(@NotNull GraphQLCompletionKeyword keyword) {
+  public static LookupElement createContextKeywordLookupElement(GraphQLCompletionKeyword keyword) {
     return createKeywordLookupElement(keyword.getText(), CONTEXT_KEYWORD_PRIORITY, AddSpaceInsertHandler.INSTANCE_WITH_AUTO_POPUP);
   }
 
-  public static @NotNull LookupElement createContextKeywordLookupElement(@NotNull GraphQLCompletionKeyword keyword,
+  public static LookupElement createContextKeywordLookupElement(GraphQLCompletionKeyword keyword,
                                                                          @Nullable InsertHandler<LookupElement> insertHandler) {
     return createKeywordLookupElement(keyword.getText(), CONTEXT_KEYWORD_PRIORITY, insertHandler);
   }
 
-  public static @NotNull LookupElement createOperationNameKeywordLookupElement(@NotNull GraphQLCompletionKeyword keyword) {
+  public static LookupElement createOperationNameKeywordLookupElement(GraphQLCompletionKeyword keyword) {
     return createKeywordLookupElement(keyword.getText(), CONTEXT_KEYWORD_PRIORITY, AddColonSpaceInsertHandler.INSTANCE_WITH_AUTO_POPUP);
   }
 
-  private static @NotNull LookupElement createKeywordLookupElement(@NotNull String text,
+  private static LookupElement createKeywordLookupElement(String text,
                                                                    int priority,
                                                                    @Nullable InsertHandler<LookupElement> insertHandler) {
     LookupElementBuilder element = LookupElementBuilder.create(text).bold().withInsertHandler(insertHandler);
     return PrioritizedLookupElement.withPriority(element, priority);
   }
 
-  public static @NotNull LookupElement createVariableLookupElement(@NotNull String name, @Nullable String typeText) {
+  public static LookupElement createVariableLookupElement(String name, @Nullable String typeText) {
     LookupElementBuilder element = LookupElementBuilder.create(name).withTypeText(typeText);
     return PrioritizedLookupElement.withPriority(element, VARIABLE_PRIORITY);
   }
 
-  public static @NotNull LookupElement createTypeNameLookupElement(@NotNull String name) {
+  public static LookupElement createTypeNameLookupElement(String name) {
     return createTypeNameLookupElement(name, null, null);
   }
 
-  public static @NotNull LookupElement createTypeNameLookupElement(@NotNull String name,
+  public static LookupElement createTypeNameLookupElement(String name,
                                                                    @Nullable String typeText,
                                                                    @Nullable InsertHandler<LookupElement> handler) {
     int priority = TYPE_NAME_PRIORITY;
@@ -127,21 +126,21 @@ public final class GraphQLCompletionUtil {
     return PrioritizedLookupElement.withPriority(element, priority);
   }
 
-  public static @NotNull LookupElement createDirectiveLocationLookupElement(@NotNull String name) {
+  public static LookupElement createDirectiveLocationLookupElement(String name) {
     return PrioritizedLookupElement.withPriority(
       LookupElementBuilder.create(name).bold(),
       TYPE_NAME_PRIORITY
     );
   }
 
-  public static @NotNull LookupElement createImplementFieldLookupElement(@NotNull String signature, @Nullable String typeText) {
+  public static LookupElement createImplementFieldLookupElement(String signature, @Nullable String typeText) {
     return PrioritizedLookupElement.withPriority(
       LookupElementBuilder.create(signature).withTypeText(typeText, true),
       IMPLEMENT_FIELD_PRIORITY
     );
   }
 
-  public static @NotNull LookupElement createDirectiveNameLookupElement(@NotNull String name, boolean hasRequiredArgs) {
+  public static LookupElement createDirectiveNameLookupElement(String name, boolean hasRequiredArgs) {
     LookupElementBuilder element = LookupElementBuilder.create(name);
     if (hasRequiredArgs) {
       // found a required argument so insert the '()' for arguments
@@ -150,7 +149,7 @@ public final class GraphQLCompletionUtil {
     return PrioritizedLookupElement.withPriority(element, TYPE_NAME_PRIORITY);
   }
 
-  public static @NotNull LookupElement createArgumentNameLookupElement(@NotNull String name, @Nullable String typeText) {
+  public static LookupElement createArgumentNameLookupElement(String name, @Nullable String typeText) {
     return PrioritizedLookupElement.withPriority(
       LookupElementBuilder.create(name)
         .withTypeText(typeText)
@@ -159,7 +158,7 @@ public final class GraphQLCompletionUtil {
     );
   }
 
-  public static @NotNull LookupElement createFieldNameLookupElement(@NotNull String name,
+  public static LookupElement createFieldNameLookupElement(String name,
                                                                     @Nullable String typeText,
                                                                     boolean isDeprecated,
                                                                     @Nullable InsertHandler<LookupElement> insertHandler) {
@@ -179,7 +178,7 @@ public final class GraphQLCompletionUtil {
     return PrioritizedLookupElement.withPriority(element, priority);
   }
 
-  public static @NotNull LookupElement createObjectValueFieldNameLookupElement(@NotNull String name, @Nullable String typeText) {
+  public static LookupElement createObjectValueFieldNameLookupElement(String name, @Nullable String typeText) {
     LookupElementBuilder element = LookupElementBuilder.create(name)
       .withInsertHandler(AddColonSpaceInsertHandler.INSTANCE_WITH_AUTO_POPUP)
       .withTypeText(typeText);

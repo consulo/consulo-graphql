@@ -18,8 +18,7 @@
 package com.intellij.lang.jsgraphql.types.schema;
 
 import com.intellij.lang.jsgraphql.types.PublicApi;
-import com.intellij.util.containers.Stack;
-import org.jetbrains.annotations.NotNull;
+import consulo.util.collection.Stack;
 
 import static com.intellij.lang.jsgraphql.types.Assert.assertNotNull;
 import static com.intellij.lang.jsgraphql.types.Assert.assertShouldNeverHappen;
@@ -36,7 +35,7 @@ public final class GraphQLTypeUtil {
    * @param type the type in play
    * @return the type in graphql SDL format, eg [typeName!]!
    */
-  public static @NotNull String simplePrint(GraphQLType type) {
+  public static String simplePrint(GraphQLType type) {
     if (type == null) {
       return "";
     }

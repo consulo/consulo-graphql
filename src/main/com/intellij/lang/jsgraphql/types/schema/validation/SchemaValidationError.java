@@ -24,8 +24,7 @@ import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLInterfaceIm
 import com.intellij.lang.jsgraphql.types.Internal;
 import com.intellij.lang.jsgraphql.types.language.Node;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.BaseError;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 @Internal
 public class SchemaValidationError extends BaseError {
@@ -33,8 +32,8 @@ public class SchemaValidationError extends BaseError {
   private final SchemaValidationErrorType errorType;
   private final String description;
 
-  public SchemaValidationError(@NotNull SchemaValidationErrorType errorType,
-                               @NotNull String description,
+  public SchemaValidationError(SchemaValidationErrorType errorType,
+                               String description,
                                @Nullable Node node) {
     super(node, description);
     this.errorType = errorType;

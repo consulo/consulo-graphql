@@ -21,7 +21,7 @@ import com.intellij.lang.jsgraphql.types.AssertException;
 import com.intellij.lang.jsgraphql.types.Internal;
 import com.intellij.lang.jsgraphql.types.util.TraversalControl;
 import com.intellij.lang.jsgraphql.types.util.TraverserContext;
-import com.intellij.openapi.diagnostic.Logger;
+import consulo.logging.Logger;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

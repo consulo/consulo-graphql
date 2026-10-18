@@ -8,14 +8,12 @@
 package com.intellij.lang.jsgraphql.ide.resolve;
 
 import com.intellij.lang.jsgraphql.psi.impl.GraphQLReferenceMixin;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiReference;
-import com.intellij.psi.PsiReferenceBase;
-import com.intellij.psi.impl.source.resolve.ResolveCache;
-import com.intellij.util.ArrayUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.PsiReferenceBase;
+import consulo.language.psi.resolve.ResolveCache;
+import consulo.util.collection.ArrayUtil;
+import org.jspecify.annotations.Nullable;
 import java.util.function.Function;
 
 
@@ -26,7 +24,7 @@ public class GraphQLCachingReference extends PsiReferenceBase<GraphQLReferenceMi
 
   private final Function<GraphQLReferenceMixin, PsiElement> innerResolver;
 
-  public GraphQLCachingReference(@NotNull GraphQLReferenceMixin element, Function<GraphQLReferenceMixin, PsiElement> innerResolver) {
+  public GraphQLCachingReference(GraphQLReferenceMixin element, Function<GraphQLReferenceMixin, PsiElement> innerResolver) {
     super(element);
     this.innerResolver = innerResolver;
   }
@@ -42,7 +40,7 @@ public class GraphQLCachingReference extends PsiReferenceBase<GraphQLReferenceMi
   }
 
   @Override
-  public @NotNull Object[] getVariants() {
+  public Object[] getVariants() {
     return ArrayUtil.EMPTY_OBJECT_ARRAY;
   }
 
@@ -50,7 +48,7 @@ public class GraphQLCachingReference extends PsiReferenceBase<GraphQLReferenceMi
     private static final GraphQLCachingReference.MyResolver INSTANCE = new GraphQLCachingReference.MyResolver();
 
     @Override
-    public @Nullable PsiElement resolve(@NotNull PsiReference ref, boolean incompleteCode) {
+    public @Nullable PsiElement resolve(PsiReference ref, boolean incompleteCode) {
       return ((GraphQLCachingReference)ref).resolveInner();
     }
   }

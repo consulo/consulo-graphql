@@ -7,7 +7,6 @@
  */
 package com.intellij.lang.jsgraphql.icons;
 
-import com.intellij.ide.IconProvider;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgument;
 import com.intellij.lang.jsgraphql.psi.GraphQLElement;
 import com.intellij.lang.jsgraphql.psi.GraphQLEnumTypeDefinition;
@@ -40,16 +39,28 @@ import com.intellij.lang.jsgraphql.psi.GraphQLTypedOperationDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLUnionMembers;
 import com.intellij.lang.jsgraphql.psi.GraphQLUnionTypeDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLUnionTypeExtensionDefinition;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.icon.IconDescriptor;
+import consulo.language.icon.IconDescriptorUpdater;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.util.PsiTreeUtil;
+import org.jspecify.annotations.Nullable;
+import consulo.ui.image.Image;
 
-import javax.swing.Icon;
-
-public final class GraphQLIconProvider extends IconProvider {
+@ExtensionImpl
+public final class GraphQLIconProvider implements IconDescriptorUpdater {
   @Override
-  public @Nullable Icon getIcon(@NotNull PsiElement element, int flags) {
+  @RequiredReadAction
+  public void updateIcon(IconDescriptor iconDescriptor, PsiElement element, int flags) {
+    Image icon = getIcon(element, flags);
+    if (icon != null) {
+      iconDescriptor.setMainIcon(icon);
+    }
+  }
+
+  @RequiredReadAction
+  public @Nullable Image getIcon(PsiElement element, int flags) {
 
     if (element instanceof GraphQLElement) {
       if (element instanceof GraphQLFile) {
@@ -144,7 +155,7 @@ public final class GraphQLIconProvider extends IconProvider {
     return null;
   }
 
-  private static Icon getOperationIcon(GraphQLTypedOperationDefinition typedOperationDefinition) {
+  private static Image getOperationIcon(GraphQLTypedOperationDefinition typedOperationDefinition) {
     final GraphQLOperationType operationType = typedOperationDefinition.getOperationType();
     return switch (operationType.getText()) {
       case "query" -> GraphQLIcons.Schema.Query;

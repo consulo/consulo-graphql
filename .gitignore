@@ -83,3 +83,8 @@ website/i18n/*
 # IDEA
 .idea
 !.idea/codeStyles/*
+
+# Consulo (Maven)
+target/
+sandbox/
+.consulo/

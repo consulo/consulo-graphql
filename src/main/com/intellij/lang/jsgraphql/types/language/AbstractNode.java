@@ -22,8 +22,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.intellij.lang.jsgraphql.types.Assert;
 import com.intellij.lang.jsgraphql.types.PublicApi;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.List;
@@ -39,7 +38,7 @@ public abstract class AbstractNode<T extends Node> implements Node<T> {
   private final IgnoredChars ignoredChars;
   private final ImmutableMap<String, String> additionalData;
 
-  private final @NotNull List<Node> mySourceNodes;
+  private final List<Node> mySourceNodes;
 
   public AbstractNode(SourceLocation sourceLocation, List<Comment> comments, IgnoredChars ignoredChars) {
     this(sourceLocation, comments, ignoredChars, Collections.emptyMap(), Collections.emptyList());
@@ -100,7 +99,7 @@ public abstract class AbstractNode<T extends Node> implements Node<T> {
   }
 
   @Override
-  public @NotNull List<Node> getSourceNodes() {
+  public List<Node> getSourceNodes() {
     return mySourceNodes;
   }
 }

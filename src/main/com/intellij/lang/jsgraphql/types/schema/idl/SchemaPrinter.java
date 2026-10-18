@@ -17,7 +17,7 @@
  */
 package com.intellij.lang.jsgraphql.types.schema.idl;
 
-import com.intellij.application.options.CodeStyle;
+import consulo.language.codeStyle.CodeStyle;
 import com.intellij.lang.jsgraphql.GraphQLLanguage;
 import com.intellij.lang.jsgraphql.ide.introspection.GraphQLIntrospectionResultToSchema;
 import com.intellij.lang.jsgraphql.types.Assert;
@@ -59,11 +59,10 @@ import com.intellij.lang.jsgraphql.types.schema.GraphQLUnionType;
 import com.intellij.lang.jsgraphql.types.schema.GraphqlTypeComparatorEnvironment;
 import com.intellij.lang.jsgraphql.types.schema.GraphqlTypeComparatorRegistry;
 import com.intellij.lang.jsgraphql.types.schema.visibility.GraphqlFieldVisibility;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.codeStyle.CommonCodeStyleSettings;
-import com.intellij.util.containers.ContainerUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.project.Project;
+import consulo.language.codeStyle.CommonCodeStyleSettings;
+import consulo.util.collection.ContainerUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -350,7 +349,7 @@ public class SchemaPrinter {
 
   private static final String DEFAULT_INDENT = "  ";
 
-  private final @Nullable CommonCodeStyleSettings.IndentOptions indentOptions;
+  private final CommonCodeStyleSettings.@Nullable IndentOptions indentOptions;
   private final Options options;
 
   public SchemaPrinter() {
@@ -378,7 +377,7 @@ public class SchemaPrinter {
    * Trivial indentation formatting for type definitions when
    * a full reformat is not possible for some reason.
    */
-  private @NotNull String calcIndent(int depth) {
+  private String calcIndent(int depth) {
     if (depth == 0) {
       return "";
     }

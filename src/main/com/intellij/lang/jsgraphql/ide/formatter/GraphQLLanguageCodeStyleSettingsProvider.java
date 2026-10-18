@@ -7,19 +7,21 @@
  */
 package com.intellij.lang.jsgraphql.ide.formatter;
 
-import com.intellij.application.options.CodeStyleAbstractConfigurable;
-import com.intellij.application.options.CodeStyleAbstractPanel;
-import com.intellij.application.options.IndentOptionsEditor;
-import com.intellij.application.options.TabbedLanguageCodeStylePanel;
-import com.intellij.lang.Language;
 import com.intellij.lang.jsgraphql.GraphQLConstants;
 import com.intellij.lang.jsgraphql.GraphQLLanguage;
-import com.intellij.psi.codeStyle.CodeStyleConfigurable;
-import com.intellij.psi.codeStyle.CodeStyleSettings;
-import com.intellij.psi.codeStyle.LanguageCodeStyleSettingsProvider;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.configurable.Configurable;
+import consulo.language.Language;
+import consulo.language.codeStyle.CodeStyleSettings;
+import consulo.language.codeStyle.setting.IndentOptionsEditor;
+import consulo.language.codeStyle.setting.LanguageCodeStyleSettingsProvider;
+import consulo.language.codeStyle.ui.setting.CodeStyleAbstractConfigurable;
+import consulo.language.codeStyle.ui.setting.CodeStyleAbstractPanel;
+import consulo.language.codeStyle.ui.setting.TabbedLanguageCodeStylePanel;
+import consulo.localize.LocalizeValue;
+import org.jspecify.annotations.Nullable;
 
+@ExtensionImpl
 public final class GraphQLLanguageCodeStyleSettingsProvider extends LanguageCodeStyleSettingsProvider {
 
   private static final String SAMPLE = """
@@ -34,7 +36,7 @@ public final class GraphQLLanguageCodeStyleSettingsProvider extends LanguageCode
     }""";
 
   @Override
-  public @NotNull Language getLanguage() {
+  public Language getLanguage() {
     return GraphQLLanguage.INSTANCE;
   }
 
@@ -44,25 +46,25 @@ public final class GraphQLLanguageCodeStyleSettingsProvider extends LanguageCode
   }
 
   @Override
-  public String getCodeSample(@NotNull SettingsType settingsType) {
+  public String getCodeSample(SettingsType settingsType) {
     return SAMPLE;
   }
 
   @Override
-  public @NotNull CodeStyleConfigurable createConfigurable(@NotNull CodeStyleSettings baseSettings,
-                                                           @NotNull CodeStyleSettings modelSettings) {
+  public Configurable createSettingsPage(CodeStyleSettings baseSettings,
+                                         CodeStyleSettings modelSettings) {
     return new GraphQLCodeStyleConfigurable(baseSettings, modelSettings);
   }
 
   @Override
-  public @Nullable String getConfigurableDisplayName() {
+  public LocalizeValue getConfigurableDisplayName() {
     return GraphQLLanguage.INSTANCE.getDisplayName();
   }
 
-  private static class GraphQLCodeStyleConfigurable extends CodeStyleAbstractConfigurable {
+  static class GraphQLCodeStyleConfigurable extends CodeStyleAbstractConfigurable {
 
-    public GraphQLCodeStyleConfigurable(@NotNull CodeStyleSettings settings, CodeStyleSettings cloneSettings) {
-      super(settings, cloneSettings, GraphQLConstants.GraphQL);
+    public GraphQLCodeStyleConfigurable(CodeStyleSettings settings, CodeStyleSettings cloneSettings) {
+      super(settings, cloneSettings, LocalizeValue.of(GraphQLConstants.GraphQL));
     }
 
     @Override

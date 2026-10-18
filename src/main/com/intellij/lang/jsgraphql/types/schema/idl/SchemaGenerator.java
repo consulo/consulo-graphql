@@ -25,7 +25,8 @@ import com.intellij.lang.jsgraphql.types.schema.GraphQLObjectType;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLSchema;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.SchemaProblem;
-import com.intellij.openapi.diagnostic.Logger;
+import consulo.component.ProcessCanceledException;
+import consulo.logging.Logger;
 
 import java.util.List;
 import java.util.Map;
@@ -100,7 +101,7 @@ public class SchemaGenerator {
     try {
       schema = makeExecutableSchemaImpl(typeRegistryCopy, wiring, operationTypeDefinitions);
     }
-    catch (CancellationException e) {
+    catch (ProcessCanceledException | CancellationException e) {
       throw e;
     }
     catch (Exception e) {

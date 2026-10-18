@@ -7,23 +7,28 @@
  */
 package com.intellij.lang.jsgraphql.ide.editor;
 
-import com.intellij.lang.ASTNode;
-import com.intellij.lang.folding.FoldingBuilder;
-import com.intellij.lang.folding.FoldingDescriptor;
+import com.intellij.lang.jsgraphql.GraphQLLanguage;
 import com.intellij.lang.jsgraphql.ide.formatter.GraphQLBlock;
 import com.intellij.lang.jsgraphql.psi.GraphQLElementTypes;
-import com.intellij.openapi.editor.Document;
-import com.intellij.openapi.util.TextRange;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.document.Document;
+import consulo.document.util.TextRange;
+import consulo.language.Language;
+import consulo.language.ast.ASTNode;
+import consulo.language.editor.folding.FoldingBuilder;
+import consulo.language.editor.folding.FoldingDescriptor;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtensionImpl
 public final class GraphQLFoldingBuilder implements FoldingBuilder {
 
   @Override
-  public @Nullable String getPlaceholderText(@NotNull ASTNode node) {
+  @RequiredReadAction
+  public @Nullable String getPlaceholderText(ASTNode node) {
     final ASTNode first = node.getFirstChildNode();
     final ASTNode last = node.getLastChildNode();
     if (first != null && last != null) {
@@ -33,7 +38,8 @@ public final class GraphQLFoldingBuilder implements FoldingBuilder {
   }
 
   @Override
-  public @NotNull FoldingDescriptor[] buildFoldRegions(@NotNull ASTNode node, @NotNull Document document) {
+  @RequiredReadAction
+  public FoldingDescriptor[] buildFoldRegions(ASTNode node, Document document) {
     List<FoldingDescriptor> list = new ArrayList<>();
     buildFolding(node, list);
     FoldingDescriptor[] descriptors = new FoldingDescriptor[list.size()];
@@ -55,7 +61,13 @@ public final class GraphQLFoldingBuilder implements FoldingBuilder {
   }
 
   @Override
-  public boolean isCollapsedByDefault(@NotNull ASTNode node) {
+  @RequiredReadAction
+  public boolean isCollapsedByDefault(ASTNode node) {
     return false;
+  }
+
+  @Override
+  public Language getLanguage() {
+    return GraphQLLanguage.INSTANCE;
   }
 }

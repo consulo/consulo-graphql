@@ -5,18 +5,18 @@ import com.intellij.lang.jsgraphql.schema.library.GraphQLBundledLibraryTypes;
 import com.intellij.lang.jsgraphql.types.GraphQLError;
 import com.intellij.lang.jsgraphql.types.language.NamedNode;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.EmptyUnionTypeError;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiElement;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.annotation.component.ExtensionImpl;
+import consulo.project.Project;
+import consulo.language.psi.PsiElement;
+import org.jspecify.annotations.Nullable;
 import java.util.Objects;
 
+@ExtensionImpl
 public final class GraphQLFederationErrorFilter implements GraphQLErrorFilter {
 
   @Override
-  public boolean isGraphQLErrorSuppressed(@NotNull Project project,
-                                          @NotNull GraphQLError error,
+  public boolean isGraphQLErrorSuppressed(Project project,
+                                          GraphQLError error,
                                           @Nullable PsiElement element) {
     if (!GraphQLBundledLibraryTypes.FEDERATION.isEnabled(project)) {
       return false;

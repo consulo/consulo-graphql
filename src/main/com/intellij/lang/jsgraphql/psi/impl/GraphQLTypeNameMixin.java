@@ -7,12 +7,11 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
+import consulo.language.ast.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeName;
-import org.jetbrains.annotations.NotNull;
 
 public abstract class GraphQLTypeNameMixin extends GraphQLNamedElementImpl implements GraphQLTypeName {
-  public GraphQLTypeNameMixin(@NotNull ASTNode node) {
+  public GraphQLTypeNameMixin(ASTNode node) {
     super(node);
   }
 }

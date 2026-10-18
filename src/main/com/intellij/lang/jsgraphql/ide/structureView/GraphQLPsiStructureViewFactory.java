@@ -7,22 +7,25 @@
  */
 package com.intellij.lang.jsgraphql.ide.structureView;
 
-import com.intellij.ide.structureView.StructureViewBuilder;
-import com.intellij.ide.structureView.StructureViewModel;
-import com.intellij.ide.structureView.TreeBasedStructureViewBuilder;
-import com.intellij.lang.PsiStructureViewFactory;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.psi.PsiFile;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import com.intellij.lang.jsgraphql.GraphQLLanguage;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.codeEditor.Editor;
+import consulo.fileEditor.structureView.StructureViewBuilder;
+import consulo.fileEditor.structureView.StructureViewModel;
+import consulo.fileEditor.structureView.TreeBasedStructureViewBuilder;
+import consulo.language.Language;
+import consulo.language.editor.structureView.PsiStructureViewFactory;
+import consulo.language.psi.PsiFile;
+import org.jspecify.annotations.Nullable;
 
+@ExtensionImpl
 public final class GraphQLPsiStructureViewFactory implements PsiStructureViewFactory {
 
   @Override
-  public @Nullable StructureViewBuilder getStructureViewBuilder(@NotNull PsiFile psiFile) {
+  public @Nullable StructureViewBuilder getStructureViewBuilder(PsiFile psiFile) {
     return new TreeBasedStructureViewBuilder() {
       @Override
-      public @NotNull StructureViewModel createStructureViewModel(@Nullable Editor editor) {
+      public StructureViewModel createStructureViewModel(@Nullable Editor editor) {
         return new GraphQLStructureViewModel(psiFile, editor);
       }
 
@@ -31,5 +34,10 @@ public final class GraphQLPsiStructureViewFactory implements PsiStructureViewFac
         return false;
       }
     };
+  }
+
+  @Override
+  public Language getLanguage() {
+    return GraphQLLanguage.INSTANCE;
   }
 }

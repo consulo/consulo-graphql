@@ -15,32 +15,30 @@ import com.intellij.json.psi.JsonStringLiteral;
 import com.intellij.lang.jsgraphql.ide.injection.GraphQLInjectionUtils;
 import com.intellij.lang.jsgraphql.ide.search.GraphQLFileTypesProvider;
 import com.intellij.lang.jsgraphql.psi.GraphQLIdentifier;
-import com.intellij.openapi.fileTypes.FileType;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiLanguageInjectionHost;
-import com.intellij.psi.PsiRecursiveElementVisitor;
-import com.intellij.psi.text.BlockSupport;
-import com.intellij.psi.xml.XmlFile;
-import com.intellij.util.indexing.DataIndexer;
-import com.intellij.util.indexing.FileBasedIndex;
-import com.intellij.util.indexing.FileBasedIndexExtension;
-import com.intellij.util.indexing.FileContent;
-import com.intellij.util.indexing.ID;
-import com.intellij.util.io.DataExternalizer;
-import com.intellij.util.io.EnumDataDescriptor;
-import com.intellij.util.io.EnumeratorStringDescriptor;
-import com.intellij.util.io.KeyDescriptor;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.index.io.DataIndexer;
+import consulo.index.io.EnumDataDescriptor;
+import consulo.index.io.EnumeratorStringDescriptor;
+import consulo.index.io.ID;
+import consulo.index.io.KeyDescriptor;
+import consulo.index.io.data.DataExternalizer;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiLanguageInjectionHost;
+import consulo.language.psi.PsiRecursiveElementVisitor;
+import consulo.language.psi.stub.FileBasedIndex;
+import consulo.language.psi.stub.FileBasedIndexExtension;
+import consulo.language.psi.stub.FileContent;
+import consulo.virtualFileSystem.fileType.FileType;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
  * Indexes GraphQL identifiers in GraphQL files, GraphQL injections, and JSON GraphQL introspection query result files.
  */
+@ExtensionImpl
 public final class GraphQLIdentifierIndex extends FileBasedIndexExtension<String, GraphQLIdentifierIndex.IdentifierKind> {
 
   public static final ID<String, IdentifierKind> NAME = ID.create("GraphQLIdentifierIndex");
@@ -52,14 +50,11 @@ public final class GraphQLIdentifierIndex extends FileBasedIndexExtension<String
 
   private final DataIndexer<String, IdentifierKind, FileContent> myDataIndexer = inputData -> {
     PsiFile psiFile = inputData.getPsiFile();
-    if (psiFile instanceof XmlFile && BlockSupport.isTooDeep(psiFile)) {
-      return Collections.emptyMap();
-    }
 
     final Map<String, IdentifierKind> identifiers = new HashMap<>();
     PsiRecursiveElementVisitor visitor = new PsiRecursiveElementVisitor() {
       @Override
-      public void visitElement(@NotNull PsiElement element) {
+      public void visitElement(PsiElement element) {
         if (element instanceof GraphQLIdentifier) {
           if (!GraphQLInjectionUtils.isTemplatePlaceholder(element)) {
             identifiers.put(element.getText(), IdentifierKind.IDENTIFIER_NAME);
@@ -101,7 +96,7 @@ public final class GraphQLIdentifierIndex extends FileBasedIndexExtension<String
     return identifiers;
   };
 
-  private static boolean isIntrospectionJsonFile(@NotNull JsonFile jsonFile) {
+  private static boolean isIntrospectionJsonFile(JsonFile jsonFile) {
     for (PsiElement child : jsonFile.getChildren()) {
       if (child instanceof JsonObject) {
         JsonProperty dataProperty = ((JsonObject)child).findProperty("data");
@@ -120,22 +115,22 @@ public final class GraphQLIdentifierIndex extends FileBasedIndexExtension<String
   }
 
   @Override
-  public @NotNull ID<String, IdentifierKind> getName() {
+  public ID<String, IdentifierKind> getName() {
     return NAME;
   }
 
   @Override
-  public @NotNull DataIndexer<String, IdentifierKind, FileContent> getIndexer() {
+  public DataIndexer<String, IdentifierKind, FileContent> getIndexer() {
     return myDataIndexer;
   }
 
   @Override
-  public @NotNull KeyDescriptor<String> getKeyDescriptor() {
+  public KeyDescriptor<String> getKeyDescriptor() {
     return new EnumeratorStringDescriptor();
   }
 
   @Override
-  public @NotNull DataExternalizer<IdentifierKind> getValueExternalizer() {
+  public DataExternalizer<IdentifierKind> getValueExternalizer() {
     return new EnumDataDescriptor<>(IdentifierKind.class);
   }
 
@@ -145,8 +140,8 @@ public final class GraphQLIdentifierIndex extends FileBasedIndexExtension<String
   }
 
   @Override
-  public @NotNull FileBasedIndex.InputFilter getInputFilter() {
-    return file -> GraphQLFileTypesProvider.getService().isAcceptedFile(file);
+  public FileBasedIndex.InputFilter getInputFilter() {
+    return (project, file) -> GraphQLFileTypesProvider.getService().isAcceptedFile(file);
   }
 
   @Override
@@ -155,7 +150,7 @@ public final class GraphQLIdentifierIndex extends FileBasedIndexExtension<String
   }
 
   @Override
-  public @NotNull Collection<FileType> getFileTypesWithSizeLimitNotApplicable() {
+  public Collection<FileType> getFileTypesWithSizeLimitNotApplicable() {
     return GraphQLIndexUtil.FILE_TYPES_WITH_IGNORED_SIZE_LIMIT;
   }
 }

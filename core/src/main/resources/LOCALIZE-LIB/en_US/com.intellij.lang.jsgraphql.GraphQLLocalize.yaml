@@ -1,0 +1,410 @@
+action.graphql.create.config.file.description:
+    text: Creates a new GraphQL configuration file
+action.graphql.create.config.file.text:
+    text: GraphQL Config
+action.graphql.edit.environment.variables.text:
+    text: Edit GraphQL Environment Variables
+action.graphql.execute.editor.description:
+    text: Executes the current GraphQL file against the specified GraphQL endpoint
+action.graphql.execute.editor.text:
+    text: Execute GraphQL
+action.graphql.migrate.legacy.config.text:
+    text: Migrate GraphQL Config
+action.graphql.new.file.action.description:
+    text: Creates a new GraphQL file
+action.graphql.new.file.action.text:
+    text: GraphQL File
+action.graphql.rerun.latest.introspection.description:
+    text: Reruns the latest introspection query that was performed to update the local schema, e.g. when a remote schema has been changed
+action.graphql.rerun.latest.introspection.text:
+    text: Rerun Introspection Query
+action.graphql.restart.schema.discovery.description:
+    text: Performs GraphQL schema discovery across the project
+action.graphql.restart.schema.discovery.text:
+    text: Restart Schema Discovery
+advanced.setting.graphql.introspection.detect.schema.capabilities:
+    text: Schema capabilities detection mode
+advanced.setting.graphql.introspection.detect.schema.capabilities.description:
+    text: Enables a preliminary request to detect GraphQL server capabilities before schema introspection.
+advanced.setting.graphql.introspection.include.empty.types:
+    text: Include empty types in the introspection result
+advanced.setting.graphql.introspection.skip.default.values:
+    text: Skip default values in introspection queries
+advanced.setting.graphql.introspection.skip.default.values.description:
+    text: Improves compatibility with non-compliant endpoints by skipping default values, though this removes default value information from the schema.
+graphql:
+    text: GraphQL
+graphql.action.add.schema.configuration.text:
+    text: Add Schema Configuration
+graphql.action.adds.new.graphql.configuration.file.description:
+    text: Adds a new GraphQL configuration file
+graphql.action.create.config.file.command:
+    text: Create GraphQL Config
+graphql.action.create.file.from.template.dialog.kind:
+    text: GraphQL file
+graphql.action.create.file.from.template.dialog.title:
+    text: New GraphQL File
+graphql.action.create.file.from.template.name:
+    text: Create GraphQL {0}
+graphql.action.edit.environment.variables.toolbar.title:
+    text: Edit Environment Variables
+graphql.action.edit.selected.schema.configuration.text:
+    text: Edit Selected Schema Configuration
+graphql.action.open.config.file.title:
+    text: Open Configuration File
+graphql.action.open.introspection.schema.title:
+    text: Open Introspection Schema
+graphql.action.opens.graphql.config.file.for.selected.schema.description:
+    text: Opens the GraphQL config file for the selected schema
+graphql.action.rerun.latest.introspection.schema.title:
+    text: Rerun Introspection Query ({0})
+graphql.action.run.introspection.query.title:
+    text: Run Introspection Query
+graphql.action.schemas.panel.help.text:
+    text: Help
+graphql.action.schemas.panel.open.documentation.description:
+    text: Open the GraphQL plugin documentation
+graphql.action.toggle.variables.editor.desc:
+    text: Toggles the GraphQL variables editor
+graphql.action.toggle.variables.editor.title:
+    text: Toggle Variables Editor
+graphql.attribute.descriptor.argument:
+    text: Argument
+graphql.attribute.descriptor.comment:
+    text: Comment
+graphql.attribute.descriptor.constant:
+    text: Constant
+graphql.attribute.descriptor.directive:
+    text: Directive
+graphql.attribute.descriptor.field.alias:
+    text: Field alias
+graphql.attribute.descriptor.field.name:
+    text: Field name
+graphql.attribute.descriptor.fragment.definition:
+    text: Fragment definition
+graphql.attribute.descriptor.fragment.spread:
+    text: Fragment spread
+graphql.attribute.descriptor.keyword:
+    text: Keyword
+graphql.attribute.descriptor.number:
+    text: Number
+graphql.attribute.descriptor.object.field:
+    text: Object field
+graphql.attribute.descriptor.operation.definition:
+    text: Operation definition
+graphql.attribute.descriptor.parameter:
+    text: Parameter
+graphql.attribute.descriptor.string:
+    text: String
+graphql.attribute.descriptor.type.name:
+    text: Type name
+graphql.attribute.descriptor.unused.fragment:
+    text: Unused fragment
+graphql.attribute.descriptor.variable:
+    text: Variable
+graphql.attribute.descriptor.variable.definition:
+    text: Variable definition
+graphql.command.name.reformat.generated.graphql.sdl:
+    text: Reformat Generated GraphQL SDL
+graphql.config.error.title:
+    text: GraphQL configuration error
+graphql.config.evaluation.error:
+    text: Failed to evaluate config
+graphql.config.evaluation.interpreter.not.found.error:
+    text: Could not evaluate the GraphQL configuration file ''{0}'' because a Node.js interpreter was not found
+graphql.config.legacy.schema.name:
+    text: GraphQL legacy config
+graphql.config.node.interpreter.error:
+    text: Node.js interpreter not found
+graphql.config.reload:
+    text: Reload
+graphql.config.schema.name:
+    text: GraphQL config
+graphql.dialog.title.select.graphql.configuration.folder:
+    text: Select GraphQL Configuration Folder
+graphql.dialog.title.select.graphql.schema.base.directory:
+    text: Select GraphQL Schema Base Directory
+graphql.editor.element.is.included.in.query.execution:
+    text: Element is included in query execution
+graphql.editor.hint.text.executed.selection:
+    text: Executed selection
+graphql.editor.query.hint.description:
+    text: 'Place the caret <a href="{0}">inside an operation</a> to execute it on its own.<br> Referenced fragments are automatically included.<br><div style="margin: 4px 0 4px 0;"><a style="text-decoration: none" href="{1}">Don''''t show this again</a></div>'
+graphql.endpoint.tooltip:
+    text: GraphQL endpoint
+graphql.environment.variables.dialog.title:
+    text: GraphQL Environment Variables
+graphql.find.usage.argument:
+    text: argument
+graphql.find.usage.directive:
+    text: directive
+graphql.find.usage.enum.value:
+    text: enum value
+graphql.find.usage.field:
+    text: field
+graphql.find.usage.fragment:
+    text: fragment
+graphql.find.usage.type:
+    text: type
+graphql.find.usage.unknown:
+    text: unknown
+graphql.hint.text.executed.anonymous.operation:
+    text: Executed anonymous {0}
+graphql.hint.text.executed.buffer:
+    text: Executed buffer "{0}"
+graphql.hint.text.executed.named.operation:
+    text: Executed {0} "{1}"
+graphql.hint.text.failed.to.parse.variables.as.json:
+    text: "Failed to parse variables as JSON:\n{0}"
+graphql.inspection.deprecated.symbols.description.template:
+    text: 'Deprecated: {0}'
+graphql.inspection.deprecated.symbols.description.template.default:
+    text: Deprecated symbol used, consult docs for better alternative
+graphql.inspection.display.name.deprecated.symbols:
+    text: Deprecated symbols
+graphql.inspection.display.name.duplicate.argument:
+    text: Duplicate argument
+graphql.inspection.display.name.duplicate.directive:
+    text: Duplicate directive
+graphql.inspection.display.name.empty.type:
+    text: Empty type
+graphql.inspection.display.name.illegal.directive.argument:
+    text: Illegal directive argument
+graphql.inspection.display.name.illegal.name:
+    text: Illegal name
+graphql.inspection.display.name.interface.implementation:
+    text: Interface implementation
+graphql.inspection.display.name.invalid.directive.location:
+    text: Invalid directive location
+graphql.inspection.display.name.member.redefinition:
+    text: Member redefinition
+graphql.inspection.display.name.missing.type:
+    text: Missing type
+graphql.inspection.display.name.schema.validation:
+    text: Schema validation
+graphql.inspection.display.name.type.redefinition:
+    text: Type redefinition
+graphql.inspection.display.name.unexpected.type:
+    text: Unexpected type
+graphql.inspection.display.name.unresolved.reference:
+    text: Unresolved reference
+graphql.inspection.go.to.related.definition.family.name:
+    text: Navigate to related definition
+graphql.inspection.go.to.related.definition.name:
+    text: Navigate to related definition ''{0}''
+graphql.inspection.group.general:
+    text: General
+graphql.inspection.group.schema:
+    text: Schema
+graphql.inspection.related.definitions:
+    text: 'Related definitions:'
+graphql.inspection.suppress.for.definition:
+    text: Suppress for definition
+graphql.inspection.suppress.for.file:
+    text: Suppress for file
+graphql.intention.create.missing.type.definition.family.name:
+    text: Create missing type definition
+graphql.intention.name.add.missing.type:
+    text: Add "{0} {1}"
+graphql.introspection.capabilities.detection.failed.errors:
+    text: 'Introspection capabilities detection query returned errors: {0}'
+graphql.introspection.errors:
+    text: 'Introspection query returned errors: {0}'
+graphql.introspection.missing.data:
+    text: Expected `data` key to be present in a query result.
+graphql.introspection.missing.schema:
+    text: Expected `__schema` key to be present in query result data.
+graphql.introspection.run.query:
+    text: Run introspection query to generate GraphQL SDL schema file
+graphql.library.apollokotlin:
+    text: Apollo Kotlin
+graphql.library.built.in:
+    text: Specification
+graphql.library.federation:
+    text: Federation
+graphql.library.prefix:
+    text: 'GraphQL: {0}'
+graphql.library.relay:
+    text: Relay
+graphql.line.marker.generate.schema.file:
+    text: Generate GraphQL SDL schema file
+graphql.notification.config.not.found.body:
+    text: Searched current and parent directories up to the project root.
+graphql.notification.config.not.found.create.action:
+    text: Create configuration file
+graphql.notification.config.not.found.title:
+    text: GraphQL configuration not found
+graphql.notification.configuration.error:
+    text: GraphQL configuration error
+graphql.notification.content.open.schema.file:
+    text: Open schema file
+graphql.notification.content.request.to.url.failed:
+    text: GraphQL request to {0} failed.
+graphql.notification.content.unable.to.create.file.in.directory:
+    text: 'Unable to create file ''''{0}'''' in directory ''''{1}'''': {2}'
+graphql.notification.error.title:
+    text: GraphQL error
+graphql.notification.introspection.empty.endpoint.url:
+    text: Please provide a non-empty endpoint url in the config file.
+graphql.notification.introspection.empty.schema.path:
+    text: Please provide a valid path to schema in the config file. The first schema pattern should contain the correct path to a file in the file system. {0}
+graphql.notification.introspection.empty.schema.path.provided:
+    text: 'Provided: ''''{0}''''.'
+graphql.notification.introspection.endpoint.config.not.found:
+    text: Configuration for the endpoint is not found.
+graphql.notification.introspection.error.body:
+    text: A valid schema could not be built using the introspection result.
+graphql.notification.introspection.error.title:
+    text: GraphQL introspection
+graphql.notification.introspection.parse.error:
+    text: The server introspection response cannot be parsed as a valid JSON object.
+graphql.notification.introspection.spec.error.body:
+    text: A valid schema could not be built using the introspection result. The endpoint may not follow the GraphQL Specification.
+graphql.notification.introspection.unable.to.build.path:
+    text: Unable to build a file path to save the introspection result
+graphql.notification.invalid.config.file:
+    text: Invalid GraphQL configuration file
+graphql.notification.load.schema.from.endpoint.action:
+    text: Introspect ''{0}''
+graphql.notification.load.schema.from.endpoint.body:
+    text: Introspect ''{0}'' to update the local schema file.
+graphql.notification.load.schema.from.endpoint.title:
+    text: Get GraphQL schema from endpoint now?
+graphql.notification.migrate.config.action:
+    text: Migrate
+graphql.notification.migrate.config.text:
+    text: Migrate GraphQL Config to a new syntax
+graphql.notification.open.file:
+    text: Open ''{0}''
+graphql.notification.retry:
+    text: Retry
+graphql.notification.sdl.generation.error.text:
+    text: Unable to construct a valid GraphQL schema with the provided introspection result
+graphql.notification.sdl.generation.hide.notification.action:
+    text: Hide notification
+graphql.notification.sdl.generation.stack.trace.action:
+    text: Stack trace
+graphql.notification.sdl.generation.syntax.error.text:
+    text: The server introspection response cannot be parsed as a valid JSON object
+graphql.notification.show.query.error.details.action:
+    text: Show error
+graphql.notification.ssl.cert.error.title:
+    text: SSL certificate error
+graphql.notification.title.limit.graphql.that.sent.to.server:
+    text: Limit the query that is sent to the server
+graphql.notification.title.unable.to.create:
+    text: Unable to create {0}
+graphql.notification.trust.all.hosts:
+    text: Trust all hosts
+graphql.notification.unable.to.create.file:
+    text: Unable to create file ''{0}'' in directory ''{1}''.
+graphql.notification.unable.to.delete.file:
+    text: Unable to delete file ''{0}'' in directory ''{1}''.
+graphql.notification.unable.to.open.editor:
+    text: Unable to open an editor for ''{0}''
+graphql.notification.unable.to.parse.file:
+    text: Unable to parse {0}
+graphql.parsing.error.injection.placeholder:
+    text: Injection placeholder
+graphql.progress.executing.introspection.query:
+    text: Executing GraphQL introspection query
+graphql.progress.title.executing.graphql:
+    text: Executing GraphQL
+graphql.query.result.statistics:
+    text: '{0}: {1} ms execution time, {2} response'
+graphql.query.result.statistics.error:
+    text: ', {0} {1}'
+graphql.query.result.statistics.multiple.errors:
+    text: errors
+graphql.query.result.statistics.single.error:
+    text: error
+graphql.query.result.window.bytes.count:
+    text: '{0} bytes'
+graphql.schema.is.too.complex.error.text:
+    text: The schema size exceeds the limit of {0} type definitions. This limit is set by the IDE to prevent performance issues. To resolve this, consider defining a more specific scope by creating a GraphQL configuration file
+graphql.search.schema.registry.0:
+    text: Search schema registry "{0}"
+graphql.settings.frameworks:
+    text: Frameworks
+graphql.settings.introspection:
+    text: Introspection
+graphql.settings.introspection.open.editor.label:
+    text: Open introspection results in the editor
+graphql.tab.title.graphql.schema:
+    text: GraphQL Schema ({0})
+graphql.tab.title.query.result:
+    text: Query Result
+graphql.tab.title.schemas.project.structure:
+    text: Schemas and Project Structure
+graphql.tooltip.endpoints.perform.introspection.queries.mutations:
+    text: Endpoints allow you to perform GraphQL introspection, queries and mutations
+graphql.tooltip.search.schema.registry:
+    text: Double click or press Enter to search the schema registry
+graphql.toolwindow.action.create.scratch:
+    text: New GraphQL Scratch File
+graphql.toolwindow.action.introspect.endpoint:
+    text: Get GraphQL Schema From Endpoint
+graphql.toolwindow.default.schema.node.name:
+    text: Default project-wide schema
+graphql.toolwindow.discovery.not.completed:
+    text: Schema discovery has not completed
+graphql.toolwindow.projects.node.name:
+    text: Projects
+graphql.toolwindow.schema.content.directives.count:
+    text: '{0} directives'
+graphql.toolwindow.schema.content.empty.node.tooltip:
+    text: schema is empty
+graphql.toolwindow.schema.content.enums.count:
+    text: '{0} enums'
+graphql.toolwindow.schema.content.inputs.count:
+    text: '{0} inputs'
+graphql.toolwindow.schema.content.interfaces.count:
+    text: '{0} interfaces'
+graphql.toolwindow.schema.content.node.name:
+    text: Schema discovery summary
+graphql.toolwindow.schema.content.scalars.count:
+    text: '{0} scalars'
+graphql.toolwindow.schema.content.types.count:
+    text: '{0} types'
+graphql.toolwindow.schema.content.unions.count:
+    text: '{0} unions'
+graphql.toolwindow.schema.endpoints.default.node.name:
+    text: No endpoints available in the default schema
+graphql.toolwindow.schema.endpoints.list.node.name:
+    text: Endpoints
+graphql.toolwindow.schema.error.node.tooltip:
+    text: double click to open stack trace
+graphql.toolwindow.schema.errors.list.node.empty.errors:
+    text: No errors found
+graphql.toolwindow.schema.errors.list.node.name:
+    text: Schema errors
+graphql.validation.did.you.mean.0:
+    text: . Did you mean {0}?
+graphql.validation.enum.values.can.not.be.named.0:
+    text: Enum values cannot be named ''{0}''
+graphql.validation.field.name.suggestion.delimiter:
+    text: ', or'
+graphql.validation.interface.type:
+    text: interface
+graphql.validation.object.type:
+    text: object
+graphql.validation.on.0.type.1:
+    text: on {0}type "{1}"
+graphql.validation.on.input.type.0:
+    text: on input type "{0}"
+graphql.validation.parent.selection.or.operation.does.not.resolve.to.a.valid.schema.type:
+    text: ': The parent selection or operation does not resolve to a valid schema type'
+graphql.validation.unknown.argument.0:
+    text: Unknown argument "{0}"
+graphql.validation.unknown.directive.0:
+    text: Unknown directive "{0}"
+graphql.validation.unknown.directive.location.0:
+    text: Unknown directive location ''{0}''
+graphql.validation.unknown.field.0:
+    text: Unknown field "{0}"
+graphql.validation.unknown.fragment.spread.0:
+    text: Unknown fragment spread "{0}"
+graphql.validation.unknown.type.0:
+    text: Unknown type "{0}"
+group.advanced.settings.graphql:
+    text: GraphQL

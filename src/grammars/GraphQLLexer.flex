@@ -9,11 +9,11 @@ package com.intellij.lang.jsgraphql;
 
 import java.util.Stack;
 
-import com.intellij.lexer.FlexLexer;
-import com.intellij.psi.tree.IElementType;
+import consulo.language.lexer.FlexLexer;
+import consulo.language.ast.IElementType;
 
-import static com.intellij.psi.TokenType.BAD_CHARACTER;
-import static com.intellij.psi.TokenType.WHITE_SPACE;
+import static consulo.language.ast.TokenType.BAD_CHARACTER;
+import static consulo.language.ast.TokenType.WHITE_SPACE;
 import static com.intellij.lang.jsgraphql.psi.GraphQLElementTypes.*;
 
 /**

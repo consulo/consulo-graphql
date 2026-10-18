@@ -6,6 +6,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 {
+  version="3"
   generate=[names="long" tokenAccessors="no"]
   parserClass="com.intellij.lang.jsgraphql.GraphQLParser"
   parserUtilClass="com.intellij.lang.jsgraphql.psi.parser.GraphQLParserUtil"
@@ -117,6 +118,7 @@ objectField ::= identifier ':' value {
   methods=[nameIdentifier="identifier"]
   recoverWhile=objectField_recover
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLObjectFieldMixin"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLNamedElement" "com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider"]
 }
 
 private objectField_recover ::= !('}' | value)
@@ -131,6 +133,7 @@ argument ::= identifier ':' value {
   methods=[nameIdentifier="identifier"]
   recoverWhile=argument_recover
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLArgumentMixin"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLNamedElement" "com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider"]
 }
 
 private argument_recover ::= !(')' | argument)
@@ -157,7 +160,7 @@ value ::=
 variable ::= VARIABLE_NAME {
   pin=1
   extends=value
-  implements="com.intellij.psi.PsiNamedElement"
+  implements="consulo.language.psi.PsiNamedElement"
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLVariableMixin"
 }
 
@@ -200,7 +203,7 @@ typedOperationDefinition ::= typedOperationDefinitionHeader selectionSet {
   pin=1
   extends=operationDefinition
   methods=[directives="directive" nameIdentifier="identifier"]
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLDescriptionAware" "com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider"]
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLTypedOperationDefinitionMixin"
 }
 
@@ -215,7 +218,7 @@ variableDefinition ::= description? variable <<colon type>> defaultValue? direct
   pin=2
   recoverWhile=variableDefinition_recover
   methods=[directives="directive"]
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLDescriptionAware" "com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider" "com.intellij.lang.jsgraphql.psi.GraphQLTypeOwner"]
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLVariableDefinitionMixin"
 }
 
@@ -234,7 +237,7 @@ private selection_recover ::= !('}' | rootTokens | selection)
 
 field ::= alias? identifier arguments? directives? selectionSet? {
   methods=[directives="directive" nameIdentifier="identifier"]
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLNamedElement" "com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider"]
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLFieldMixin"
 }
 
@@ -244,21 +247,21 @@ fragmentSelection ::= '...' (fragmentSpread | inlineFragment) {pin=1}
 
 fragmentSpread ::= fragmentName directives? {
   pin=1
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLNamedElement"]
   methods=[directives="directive" nameIdentifier="identifier"]
 }
 
 inlineFragment ::= typeCondition? directives? selectionSet {
   pin=1
   methods=[directives="directive"]
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider"]
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLInlineFragmentMixin"
 }
 
 fragmentDefinition ::= fragmentDefinitionHeader selectionSet {
   pin=1
   extends=definition
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLNamedElement" "com.intellij.lang.jsgraphql.psi.GraphQLDescriptionAware" "com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider"]
   methods=[directives="directive" nameIdentifier="identifier"]
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLFragmentDefinitionMixin"
 }
@@ -287,7 +290,7 @@ typeSystemDefinition ::=
 schemaDefinition ::= schemaDefinitionHeader operationTypeDefinitions {
   pin=1
   extends=typeSystemDefinition
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLDescriptionAware"]
   methods=[directives="directive"]
 }
 
@@ -385,7 +388,7 @@ fieldsDefinition ::= '{' (fieldDefinition)* '}' {pin=1}
 
 fieldDefinition ::= description? identifier argumentsDefinition? <<colon type>> directives? {
   pin=2
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLNamedElement" "com.intellij.lang.jsgraphql.psi.GraphQLDescriptionAware" "com.intellij.lang.jsgraphql.psi.GraphQLTypeOwner"]
   methods=[directives="directive" nameIdentifier="identifier"]
   recoverWhile=fieldDefinition_recover
 }
@@ -396,7 +399,7 @@ argumentsDefinition ::= '(' inputValueDefinition+ ')' {pin=1}
 
 inputValueDefinition ::= description? identifier <<colon type>> defaultValue? directives? {
   pin=2
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLNamedElement" "com.intellij.lang.jsgraphql.psi.GraphQLDescriptionAware" "com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider" "com.intellij.lang.jsgraphql.psi.GraphQLTypeOwner"]
   methods=[directives="directive" nameIdentifier="identifier"]
   recoverWhile=inputValueDefinition_recover
   mixin="com.intellij.lang.jsgraphql.psi.impl.GraphQLInputValueDefinitionMixin"
@@ -488,7 +491,7 @@ enumValueDefinitions ::= '{' enumValueDefinition+ '}' {pin=1}
 
 enumValueDefinition ::= description? enumValue directives? {
   pin=2
-  implements="com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware"
+  implements=["com.intellij.lang.jsgraphql.psi.GraphQLDirectivesAware" "com.intellij.lang.jsgraphql.psi.GraphQLDescriptionAware"]
   methods=[directives="directive"]
   recoverWhile=enumValueDefinition_recover
 }

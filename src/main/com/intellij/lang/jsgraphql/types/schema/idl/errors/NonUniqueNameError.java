@@ -26,7 +26,7 @@ import com.intellij.lang.jsgraphql.types.language.InputObjectTypeDefinition;
 import com.intellij.lang.jsgraphql.types.language.InputValueDefinition;
 import com.intellij.lang.jsgraphql.types.language.TypeDefinition;
 import com.intellij.lang.jsgraphql.types.language.UnionTypeDefinition;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static java.lang.String.format;
 

@@ -18,7 +18,7 @@
 package com.intellij.lang.jsgraphql.types.schema;
 
 import com.intellij.lang.jsgraphql.types.PublicApi;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 

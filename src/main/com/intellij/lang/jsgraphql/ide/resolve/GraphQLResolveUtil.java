@@ -10,21 +10,23 @@ import com.intellij.lang.jsgraphql.psi.GraphQLTypeNameDefinition;
 import com.intellij.lang.jsgraphql.schema.library.GraphQLLibrary;
 import com.intellij.lang.jsgraphql.schema.library.GraphQLLibraryDescriptor;
 import com.intellij.lang.jsgraphql.schema.library.GraphQLLibraryManager;
-import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.openapi.project.BaseProjectDirectories;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.PsiReference;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.util.CommonProcessors;
-import com.intellij.util.Processor;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.application.util.function.CommonProcessors;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiManager;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.logging.Logger;
+import consulo.module.content.ProjectRootManager;
+import consulo.project.Project;
+import consulo.virtualFileSystem.VirtualFile;
+import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Predicate;
 
 public final class GraphQLResolveUtil {
 
@@ -33,9 +35,9 @@ public final class GraphQLResolveUtil {
   private GraphQLResolveUtil() {
   }
 
-  public static void processFilesInLibrary(@NotNull GraphQLLibraryDescriptor libraryDescriptor,
-                                           @NotNull PsiElement context,
-                                           @NotNull Processor<? super GraphQLFile> processor) {
+  public static void processFilesInLibrary(GraphQLLibraryDescriptor libraryDescriptor,
+                                           PsiElement context,
+                                           Predicate<? super GraphQLFile> processor) {
     GraphQLLibrary library = GraphQLLibraryManager.getInstance(context.getProject()).findLibrary(libraryDescriptor);
     if (library == null) {
       LOG.warn("Library is not found: " + libraryDescriptor);
@@ -50,12 +52,12 @@ public final class GraphQLResolveUtil {
         continue;
       }
 
-      if (!processor.process(((GraphQLFile)file))) return;
+      if (!processor.test(((GraphQLFile)file))) return;
     }
   }
 
-  public static @NotNull Collection<GraphQLFile> getLibraryFiles(@NotNull GraphQLLibraryDescriptor libraryDescriptor,
-                                                                 @NotNull PsiElement context) {
+  public static Collection<GraphQLFile> getLibraryFiles(GraphQLLibraryDescriptor libraryDescriptor,
+                                                                 PsiElement context) {
     CommonProcessors.CollectUniquesProcessor<GraphQLFile> processor = new CommonProcessors.CollectUniquesProcessor<>();
     processFilesInLibrary(libraryDescriptor, context, processor);
     return processor.getResults();
@@ -105,9 +107,9 @@ public final class GraphQLResolveUtil {
     return null;
   }
 
-  public static void processDirectoriesUpToContentRoot(@NotNull Project project,
-                                                       @NotNull VirtualFile fileOrDir,
-                                                       @NotNull Processor<? super VirtualFile> directoryProcessor) {
+  public static void processDirectoriesUpToContentRoot(Project project,
+                                                       VirtualFile fileOrDir,
+                                                       Predicate<? super VirtualFile> directoryProcessor) {
     if (project.isDisposed()) {
       return;
     }
@@ -115,9 +117,9 @@ public final class GraphQLResolveUtil {
     if (dir == null) {
       return;
     }
-    VirtualFile stopAt = BaseProjectDirectories.getInstance(project).getBaseDirectoryFor(dir);
+    VirtualFile stopAt = getBaseDirectoryFor(project, dir);
     while (dir != null && stopAt != null) {
-      if (!directoryProcessor.process(dir)) {
+      if (!directoryProcessor.test(dir)) {
         return;
       }
       if (dir.equals(stopAt)) {
@@ -127,5 +129,16 @@ public final class GraphQLResolveUtil {
         dir = dir.getParent();
       }
     }
+  }
+
+  private static @Nullable VirtualFile getBaseDirectoryFor(Project project, VirtualFile file) {
+    Set<VirtualFile> contentRoots = new HashSet<>(Arrays.asList(ProjectRootManager.getInstance(project).getContentRoots()));
+    VirtualFile baseDirectory = null;
+    for (VirtualFile current = file; current != null; current = current.getParent()) {
+      if (contentRoots.contains(current)) {
+        baseDirectory = current;
+      }
+    }
+    return baseDirectory;
   }
 }

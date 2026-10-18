@@ -1,6 +1,6 @@
 package com.intellij.lang.jsgraphql.psi;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface GraphQLReferenceElement extends GraphQLElement {
 

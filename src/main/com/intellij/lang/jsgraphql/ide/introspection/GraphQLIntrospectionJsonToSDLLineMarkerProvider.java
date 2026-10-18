@@ -7,29 +7,35 @@
  */
 package com.intellij.lang.jsgraphql.ide.introspection;
 
-import com.intellij.codeInsight.daemon.LineMarkerInfo;
-import com.intellij.codeInsight.daemon.LineMarkerProvider;
-import com.intellij.icons.AllIcons;
+import com.intellij.json.JsonLanguage;
 import com.intellij.json.psi.JsonArray;
 import com.intellij.json.psi.JsonObject;
 import com.intellij.json.psi.JsonProperty;
-import com.intellij.lang.jsgraphql.GraphQLBundle;
-import com.intellij.openapi.editor.markup.GutterIconRenderer;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.SmartPointerManager;
-import com.intellij.psi.SmartPsiElementPointer;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.codeEditor.markup.GutterIconRenderer;
+import consulo.language.Language;
+import consulo.language.editor.Pass;
+import consulo.language.editor.gutter.LineMarkerInfo;
+import consulo.language.editor.gutter.LineMarkerProvider;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.SmartPointerManager;
+import consulo.language.psi.SmartPsiElementPointer;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.platform.base.icon.PlatformIconGroup;
+import consulo.project.Project;
+import consulo.virtualFileSystem.VirtualFile;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Line marker which shows an action to turn a GraphQL Introspection JSON result into a GraphQL schema expressed in GraphQL SDL.
  */
+@ExtensionImpl
 public final class GraphQLIntrospectionJsonToSDLLineMarkerProvider implements LineMarkerProvider {
+  @RequiredReadAction
   @Override
-  public @Nullable LineMarkerInfo<?> getLineMarkerInfo(@NotNull PsiElement element) {
+  public @Nullable LineMarkerInfo<?> getLineMarkerInfo(PsiElement element) {
     VirtualFile virtualFile = element.isValid() ? element.getContainingFile().getVirtualFile() : null;
     if (virtualFile != null && !virtualFile.isInLocalFileSystem()) {
       // skip in-memory JSON files such as the query result viewer
@@ -62,14 +68,19 @@ public final class GraphQLIntrospectionJsonToSDLLineMarkerProvider implements Li
         return new LineMarkerInfo<>(
           anchor,
           anchor.getTextRange(),
-          AllIcons.RunConfigurations.TestState.Run,
-          o -> GraphQLBundle.message("graphql.line.marker.generate.schema.file"),
+          PlatformIconGroup.actionsExecute(),
+          Pass.LINE_MARKERS,
+          o -> GraphQLLocalize.graphqlLineMarkerGenerateSchemaFile().get(),
           (evt, elt) -> generateAction.run(),
-          GutterIconRenderer.Alignment.CENTER,
-          () -> GraphQLBundle.message("graphql.line.marker.generate.schema.file")
+          GutterIconRenderer.Alignment.CENTER
         );
       }
     }
     return null;
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JsonLanguage.INSTANCE;
   }
 }

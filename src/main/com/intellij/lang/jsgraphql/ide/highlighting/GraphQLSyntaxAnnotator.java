@@ -7,11 +7,6 @@
  */
 package com.intellij.lang.jsgraphql.ide.highlighting;
 
-import com.intellij.codeInsight.daemon.impl.HighlightInfoType;
-import com.intellij.lang.ASTNode;
-import com.intellij.lang.annotation.AnnotationBuilder;
-import com.intellij.lang.annotation.AnnotationHolder;
-import com.intellij.lang.annotation.Annotator;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgument;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgumentsDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLBooleanValue;
@@ -38,19 +33,24 @@ import com.intellij.lang.jsgraphql.psi.GraphQLTypedOperationDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLVariable;
 import com.intellij.lang.jsgraphql.psi.GraphQLVariableDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLVisitor;
-import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.editor.DefaultLanguageHighlighterColors;
-import com.intellij.openapi.editor.colors.TextAttributesKey;
-import com.intellij.openapi.editor.markup.TextAttributes;
-import com.intellij.openapi.util.TextRange;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.impl.source.tree.TreeUtil;
-import com.intellij.psi.tree.IElementType;
-import com.intellij.psi.util.PsiUtilCore;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.application.Application;
+import consulo.codeEditor.DefaultLanguageHighlighterColors;
+import consulo.colorScheme.TextAttributes;
+import consulo.colorScheme.TextAttributesKey;
+import consulo.document.util.TextRange;
+import consulo.language.ast.ASTNode;
+import consulo.language.ast.IElementType;
+import consulo.language.editor.annotation.AnnotationBuilder;
+import consulo.language.editor.annotation.AnnotationHolder;
+import consulo.language.editor.annotation.Annotator;
+import consulo.language.editor.rawHighlight.HighlightInfoType;
+import consulo.language.impl.ast.TreeUtil;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiUtilCore;
+import consulo.localize.LocalizeValue;
+import org.jspecify.annotations.Nullable;
 
-import static com.intellij.openapi.editor.colors.TextAttributesKey.createTextAttributesKey;
+import static consulo.colorScheme.TextAttributesKey.createTextAttributesKey;
 
 public final class GraphQLSyntaxAnnotator implements Annotator {
   public static final TextAttributesKey OPERATION_DEFINITION =
@@ -82,24 +82,24 @@ public final class GraphQLSyntaxAnnotator implements Annotator {
   public static final TextAttributesKey UNUSED_FRAGMENT = createTextAttributesKey("GRAPHQL_UNUSED_FRAGMENT");
 
   @Override
-  public void annotate(@NotNull PsiElement element, final @NotNull AnnotationHolder holder) {
+  public void annotate(PsiElement element, final AnnotationHolder holder) {
     element.accept(new GraphQLSyntaxAnnotatorVisitor(holder));
   }
 
   private static class GraphQLSyntaxAnnotatorVisitor extends GraphQLVisitor {
     private final AnnotationHolder myHolder;
 
-    private GraphQLSyntaxAnnotatorVisitor(@NotNull AnnotationHolder holder) {
+    private GraphQLSyntaxAnnotatorVisitor(AnnotationHolder holder) {
       myHolder = holder;
     }
 
     @Override
-    public void visitTypedOperationDefinition(@NotNull GraphQLTypedOperationDefinition operationDefinition) {
+    public void visitTypedOperationDefinition(GraphQLTypedOperationDefinition operationDefinition) {
       applyTextAttributes(operationDefinition.getNameIdentifier(), OPERATION_DEFINITION);
     }
 
     @Override
-    public void visitOperationType(@NotNull GraphQLOperationType operationType) {
+    public void visitOperationType(GraphQLOperationType operationType) {
       PsiElement parent = operationType.getParent();
       if (parent instanceof GraphQLOperationTypeDefinition) {
         resetKeywordAttributes(operationType);
@@ -108,36 +108,36 @@ public final class GraphQLSyntaxAnnotator implements Annotator {
     }
 
     @Override
-    public void visitFragmentDefinition(@NotNull GraphQLFragmentDefinition fragmentDefinition) {
+    public void visitFragmentDefinition(GraphQLFragmentDefinition fragmentDefinition) {
       applyTextAttributes(fragmentDefinition.getNameIdentifier(), FRAGMENT_DEFINITION);
     }
 
     @Override
-    public void visitFragmentSpread(@NotNull GraphQLFragmentSpread fragmentSpread) {
+    public void visitFragmentSpread(GraphQLFragmentSpread fragmentSpread) {
       applyTextAttributes(fragmentSpread.getNameIdentifier(), FRAGMENT_SPREAD);
     }
 
     @Override
-    public void visitTypeNameDefinition(@NotNull GraphQLTypeNameDefinition definition) {
+    public void visitTypeNameDefinition(GraphQLTypeNameDefinition definition) {
       applyTextAttributes(definition.getNameIdentifier(), TYPE_NAME);
     }
 
     @Override
-    public void visitField(@NotNull GraphQLField field) {
+    public void visitField(GraphQLField field) {
       GraphQLIdentifier nameIdentifier = field.getNameIdentifier();
       resetKeywordAttributes(nameIdentifier);
       applyTextAttributes(nameIdentifier, FIELD_NAME);
     }
 
     @Override
-    public void visitFieldDefinition(@NotNull GraphQLFieldDefinition fieldDefinition) {
+    public void visitFieldDefinition(GraphQLFieldDefinition fieldDefinition) {
       GraphQLIdentifier nameIdentifier = fieldDefinition.getNameIdentifier();
       resetKeywordAttributes(nameIdentifier);
       applyTextAttributes(nameIdentifier, FIELD_NAME);
     }
 
     @Override
-    public void visitInputValueDefinition(@NotNull GraphQLInputValueDefinition element) {
+    public void visitInputValueDefinition(GraphQLInputValueDefinition element) {
       // first reset the bold font display from keywords such as input/type being used as field name
       GraphQLIdentifier identifier = element.getNameIdentifier();
       resetKeywordAttributes(identifier);
@@ -154,7 +154,7 @@ public final class GraphQLSyntaxAnnotator implements Annotator {
     }
 
     @Override
-    public void visitArgument(@NotNull GraphQLArgument argument) {
+    public void visitArgument(GraphQLArgument argument) {
       GraphQLIdentifier identifier = argument.getNameIdentifier();
 
       // first reset the bold font display from keywords such as input/type being used as argument name
@@ -165,7 +165,7 @@ public final class GraphQLSyntaxAnnotator implements Annotator {
     }
 
     @Override
-    public void visitVariable(@NotNull GraphQLVariable variable) {
+    public void visitVariable(GraphQLVariable variable) {
       PsiElement parent = variable.getParent();
       if (parent instanceof GraphQLVariableDefinition) {
         applyTextAttributes(variable, VARIABLE_DEFINITION);
@@ -176,41 +176,41 @@ public final class GraphQLSyntaxAnnotator implements Annotator {
     }
 
     @Override
-    public void visitTypeName(@NotNull GraphQLTypeName typeName) {
+    public void visitTypeName(GraphQLTypeName typeName) {
       applyTextAttributes(typeName.getNameIdentifier(), TYPE_NAME);
     }
 
     @Override
-    public void visitDirectiveLocation(@NotNull GraphQLDirectiveLocation location) {
+    public void visitDirectiveLocation(GraphQLDirectiveLocation location) {
       applyTextAttributes(location, TYPE_NAME);
     }
 
     @Override
-    public void visitBooleanValue(@NotNull GraphQLBooleanValue value) {
+    public void visitBooleanValue(GraphQLBooleanValue value) {
       applyTextAttributes(value, DefaultLanguageHighlighterColors.KEYWORD);
     }
 
     @Override
-    public void visitNullValue(@NotNull GraphQLNullValue value) {
+    public void visitNullValue(GraphQLNullValue value) {
       applyTextAttributes(value, DefaultLanguageHighlighterColors.KEYWORD);
     }
 
     @Override
-    public void visitEnumValue(@NotNull GraphQLEnumValue value) {
+    public void visitEnumValue(GraphQLEnumValue value) {
       applyTextAttributes(value, CONSTANT);
     }
 
     @Override
-    public void visitDirective(@NotNull GraphQLDirective directive) {
+    public void visitDirective(GraphQLDirective directive) {
       highlightDirectiveName(directive, directive.getNameIdentifier());
     }
 
     @Override
-    public void visitDirectiveDefinition(@NotNull GraphQLDirectiveDefinition directiveDefinition) {
+    public void visitDirectiveDefinition(GraphQLDirectiveDefinition directiveDefinition) {
       highlightDirectiveName(directiveDefinition, directiveDefinition.getNameIdentifier());
     }
 
-    private void highlightDirectiveName(@NotNull GraphQLElement element, @Nullable GraphQLIdentifier identifier) {
+    private void highlightDirectiveName(GraphQLElement element, @Nullable GraphQLIdentifier identifier) {
       if (identifier == null) {
         return;
       }
@@ -224,7 +224,7 @@ public final class GraphQLSyntaxAnnotator implements Annotator {
     }
 
     @Override
-    public void visitObjectField(@NotNull GraphQLObjectField objectField) {
+    public void visitObjectField(GraphQLObjectField objectField) {
       GraphQLIdentifier nameIdentifier = objectField.getNameIdentifier();
 
       // first reset the bold font display from keywords such as input/type being used as object field name
@@ -233,16 +233,16 @@ public final class GraphQLSyntaxAnnotator implements Annotator {
       applyTextAttributes(nameIdentifier, OBJECT_FIELD);
     }
 
-    private void applyTextAttributes(@Nullable PsiElement element, @NotNull TextAttributesKey attributes) {
+    private void applyTextAttributes(@Nullable PsiElement element, TextAttributesKey attributes) {
       if (element == null) return;
       applyTextAttributes(element, attributes, element.getTextRange());
     }
 
-    private void applyTextAttributes(@Nullable PsiElement element, @NotNull TextAttributesKey attributes, @NotNull TextRange range) {
+    private void applyTextAttributes(@Nullable PsiElement element, TextAttributesKey attributes, TextRange range) {
       if (element == null) return;
 
-      AnnotationBuilder builder = ApplicationManager.getApplication().isUnitTestMode()
-                                  ? myHolder.newAnnotation(HighlightInfoType.SYMBOL_TYPE_SEVERITY, attributes.getExternalName())
+      AnnotationBuilder builder = Application.get().isUnitTestMode()
+                                  ? myHolder.newOfSeverity(HighlightInfoType.SYMBOL_TYPE_SEVERITY, LocalizeValue.of(attributes.getExternalName()))
                                   : myHolder.newSilentAnnotation(HighlightInfoType.SYMBOL_TYPE_SEVERITY);
 
       builder.range(range).textAttributes(attributes).create();

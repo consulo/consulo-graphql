@@ -7,12 +7,14 @@
  */
 package com.intellij.lang.jsgraphql.ide.highlighting.query;
 
+import org.jspecify.annotations.Nullable;
+
 public class GraphQLQueryContext {
 
   public String query;
-  public Runnable onError;
+  public @Nullable Runnable onError;
 
-  public GraphQLQueryContext(String query, Runnable onError) {
+  public GraphQLQueryContext(String query, @Nullable Runnable onError) {
     this.query = query;
     this.onError = onError;
   }

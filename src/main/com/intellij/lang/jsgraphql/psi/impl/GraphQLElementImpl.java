@@ -7,33 +7,32 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.extapi.psi.ASTWrapperPsiElement;
-import com.intellij.lang.ASTNode;
+import consulo.language.impl.psi.ASTWrapperPsiElement;
+import consulo.language.ast.ASTNode;
 import com.intellij.lang.jsgraphql.ide.resolve.GraphQLScopeProvider;
 import com.intellij.lang.jsgraphql.psi.GraphQLElement;
 import com.intellij.lang.jsgraphql.psi.GraphQLPsiUtil;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.search.GlobalSearchScope;
-import com.intellij.psi.search.SearchScope;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.content.scope.SearchScope;
 
 public abstract class GraphQLElementImpl extends ASTWrapperPsiElement implements GraphQLElement {
-  public GraphQLElementImpl(@NotNull ASTNode node) {
+  public GraphQLElementImpl(ASTNode node) {
     super(node);
   }
 
   @Override
-  public @NotNull PsiElement getNavigationElement() {
+  public PsiElement getNavigationElement() {
     return GraphQLPsiUtil.skipDeclarationDescription(this);
   }
 
   @Override
-  public @NotNull SearchScope getUseScope() {
+  public SearchScope getUseScope() {
     return GraphQLScopeProvider.getInstance(getProject()).getResolveScope(this);
   }
 
   @Override
-  public @NotNull GlobalSearchScope getResolveScope() {
+  public GlobalSearchScope getResolveScope() {
     return GraphQLScopeProvider.getInstance(getProject()).getResolveScope(this);
   }
 }

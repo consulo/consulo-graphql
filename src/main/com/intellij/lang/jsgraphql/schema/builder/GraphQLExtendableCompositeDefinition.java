@@ -1,10 +1,8 @@
 package com.intellij.lang.jsgraphql.schema.builder;
 
 import com.intellij.lang.jsgraphql.types.language.SDLDefinition;
-import com.intellij.util.SmartList;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.util.collection.SmartList;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 public abstract class GraphQLExtendableCompositeDefinition<T extends SDLDefinition<T>, E extends T> extends GraphQLCompositeDefinition<T> {
@@ -16,7 +14,7 @@ public abstract class GraphQLExtendableCompositeDefinition<T extends SDLDefiniti
     }
   }
 
-  public @NotNull List<E> getSourceExtensions() {
+  public List<E> getSourceExtensions() {
     return myExtensions;
   }
 }

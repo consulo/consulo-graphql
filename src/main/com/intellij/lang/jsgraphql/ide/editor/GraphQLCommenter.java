@@ -7,9 +7,13 @@
  */
 package com.intellij.lang.jsgraphql.ide.editor;
 
-import com.intellij.lang.Commenter;
-import org.jetbrains.annotations.Nullable;
+import com.intellij.lang.jsgraphql.GraphQLLanguage;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.Commenter;
+import consulo.language.Language;
+import org.jspecify.annotations.Nullable;
 
+@ExtensionImpl
 public final class GraphQLCommenter implements Commenter {
   @Override
   public @Nullable String getLineCommentPrefix() {
@@ -34,5 +38,10 @@ public final class GraphQLCommenter implements Commenter {
   @Override
   public @Nullable String getCommentedBlockCommentSuffix() {
     return null;
+  }
+
+  @Override
+  public Language getLanguage() {
+    return GraphQLLanguage.INSTANCE;
   }
 }

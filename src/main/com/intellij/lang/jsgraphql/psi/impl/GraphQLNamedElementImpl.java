@@ -7,24 +7,24 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLElementTypes;
 import com.intellij.lang.jsgraphql.psi.GraphQLIdentifier;
 import com.intellij.lang.jsgraphql.psi.GraphQLNamedElement;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.impl.source.SourceTreeToPsiMap;
-import com.intellij.psi.impl.source.tree.Factory;
-import com.intellij.psi.impl.source.tree.LeafElement;
-import com.intellij.util.IncorrectOperationException;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.ast.ASTNode;
+import consulo.language.impl.ast.Factory;
+import consulo.language.impl.ast.LeafElement;
+import consulo.language.impl.psi.SourceTreeToPsiMap;
+import consulo.language.psi.PsiElement;
+import consulo.language.util.IncorrectOperationException;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GraphQLNamedElementImpl extends GraphQLElementImpl implements GraphQLNamedElement {
-  public GraphQLNamedElementImpl(@NotNull ASTNode node) {
+  public GraphQLNamedElementImpl(ASTNode node) {
     super(node);
   }
 
   @Override
-  public String getName() {
+  public @Nullable String getName() {
     PsiElement identifier = getNameIdentifier();
     if (identifier == null) return null;
 
@@ -35,7 +35,7 @@ public abstract class GraphQLNamedElementImpl extends GraphQLElementImpl impleme
   }
 
   @Override
-  public PsiElement setName(@NotNull String newName) throws IncorrectOperationException {
+  public PsiElement setName(String newName) throws IncorrectOperationException {
     final GraphQLIdentifier nameIdentifier = getNameIdentifier();
     if (nameIdentifier != null) {
       final LeafElement renamedLeaf = Factory.createSingleLeafElement(GraphQLElementTypes.NAME, newName, null, nameIdentifier.getManager());

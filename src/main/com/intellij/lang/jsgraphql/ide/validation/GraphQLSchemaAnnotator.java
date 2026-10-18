@@ -7,8 +7,8 @@
  */
 package com.intellij.lang.jsgraphql.ide.validation;
 
-import com.intellij.lang.annotation.AnnotationHolder;
-import com.intellij.lang.annotation.Annotator;
+import consulo.language.editor.annotation.AnnotationHolder;
+import consulo.language.editor.annotation.Annotator;
 import com.intellij.lang.jsgraphql.ide.config.GraphQLConfigProvider;
 import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLInspection;
 import com.intellij.lang.jsgraphql.psi.GraphQLDirective;
@@ -29,22 +29,19 @@ import com.intellij.lang.jsgraphql.types.language.SourceLocation;
 import com.intellij.lang.jsgraphql.types.validation.ValidationError;
 import com.intellij.lang.jsgraphql.types.validation.ValidationErrorType;
 import com.intellij.lang.jsgraphql.types.validation.Validator;
-import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.openapi.progress.ProcessCanceledException;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.NlsSafe;
-import com.intellij.openapi.util.registry.Registry;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiWhiteSpace;
-import com.intellij.psi.impl.source.tree.LeafElement;
-import com.intellij.psi.impl.source.tree.TreeUtil;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.util.containers.ContainerUtil;
-import org.jetbrains.annotations.Nls;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.application.Application;
+import consulo.logging.Logger;
+import consulo.component.ProcessCanceledException;
+import consulo.project.Project;
+import consulo.application.util.registry.Registry;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiWhiteSpace;
+import consulo.language.impl.ast.LeafElement;
+import consulo.language.impl.ast.TreeUtil;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.util.collection.ContainerUtil;
+import org.jspecify.annotations.Nullable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -55,7 +52,7 @@ public final class GraphQLSchemaAnnotator implements Annotator {
   private static final Logger LOG = Logger.getInstance(GraphQLSchemaAnnotator.class);
 
   @Override
-  public void annotate(@NotNull PsiElement psiElement, @NotNull AnnotationHolder annotationHolder) {
+  public void annotate(PsiElement psiElement, AnnotationHolder annotationHolder) {
     if (!(psiElement instanceof GraphQLFile file)) return;
 
     Project project = psiElement.getProject();
@@ -67,7 +64,7 @@ public final class GraphQLSchemaAnnotator implements Annotator {
 
     try {
       GraphQLSchemaInfo schemaInfo = GraphQLSchemaProvider.getInstance(project).getSchemaInfo(psiElement);
-      if (schemaInfo.isTooComplex() && !Registry.is("graphql.error.validation.for.complex.schemas")) {
+      if (schemaInfo.isTooComplex() && !Registry.is("graphql.error.validation.for.complex.schemas", true)) {
         return;
       }
 
@@ -90,9 +87,9 @@ public final class GraphQLSchemaAnnotator implements Annotator {
     }
   }
 
-  private static void showDocumentErrors(@NotNull AnnotationHolder annotationHolder,
-                                         @NotNull GraphQLSchemaInfo schemaInfo,
-                                         @NotNull GraphQLFile file) {
+  private static void showDocumentErrors(AnnotationHolder annotationHolder,
+                                         GraphQLSchemaInfo schemaInfo,
+                                         GraphQLFile file) {
     List<? extends GraphQLError> errors = validateQueryDocument(schemaInfo, file);
 
     for (GraphQLError error : errors) {
@@ -147,24 +144,24 @@ public final class GraphQLSchemaAnnotator implements Annotator {
     }
   }
 
-  private static @NotNull List<? extends GraphQLError> validateQueryDocument(@NotNull GraphQLSchemaInfo schemaInfo,
-                                                                             @NotNull GraphQLFile file) {
+  private static List<? extends GraphQLError> validateQueryDocument(GraphQLSchemaInfo schemaInfo,
+                                                                             GraphQLFile file) {
     return new Validator().validateDocument(schemaInfo.getSchema(), file.getDocument());
   }
 
-  private static void showSchemaErrors(@NotNull AnnotationHolder annotationHolder,
-                                       @NotNull List<GraphQLError> schemaErrors,
-                                       @NotNull GraphQLFile file) {
+  private static void showSchemaErrors(AnnotationHolder annotationHolder,
+                                       List<GraphQLError> schemaErrors,
+                                       GraphQLFile file) {
     for (GraphQLError error : schemaErrors) {
       Collection<? extends PsiElement> elements = getElementsToAnnotate(file, error);
       for (PsiElement element : elements) {
-        @NlsSafe String errorMessage = error.getMessage();
+        String errorMessage = error.getMessage();
         createErrorAnnotation(annotationHolder, error, element, errorMessage);
       }
     }
   }
 
-  private static @NotNull Collection<PsiElement> getElementsToAnnotate(@NotNull PsiFile containingFile, @NotNull GraphQLError error) {
+  private static Collection<PsiElement> getElementsToAnnotate(PsiFile containingFile, GraphQLError error) {
     Node<?> node = error.getNode();
     if (node != null) {
       PsiElement element = GraphQLTypeDefinitionUtil.findElement(node, containingFile.getProject());
@@ -195,24 +192,23 @@ public final class GraphQLSchemaAnnotator implements Annotator {
     });
   }
 
-  private static void processValidationError(@NotNull AnnotationHolder annotationHolder,
-                                             @NotNull PsiFile containingFile,
-                                             @NotNull ValidationError validationError) {
+  private static void processValidationError(AnnotationHolder annotationHolder,
+                                             PsiFile containingFile,
+                                             ValidationError validationError) {
     for (PsiElement element : getElementsToAnnotate(containingFile, validationError)) {
-      @NlsSafe String errorMessage = validationError.getMessage();
+      String errorMessage = validationError.getMessage();
       final String message = Optional.ofNullable(validationError.getDescription()).orElse(errorMessage);
       createErrorAnnotation(annotationHolder, validationError, element, message);
     }
   }
 
   @SuppressWarnings("rawtypes")
-  private static void createErrorAnnotation(@NotNull AnnotationHolder annotationHolder,
-                                            @NotNull GraphQLError error,
-                                            @NotNull PsiElement element,
-                                            @Nullable @Nls String message) {
+  private static void createErrorAnnotation(AnnotationHolder annotationHolder,
+                                            GraphQLError error,
+                                            PsiElement element,
+                                            @Nullable String message) {
     if (message == null) return;
-    if (ContainerUtil.exists(
-      GraphQLErrorFilter.EP_NAME.getExtensionList(),
+    if (Application.get().getExtensionPoint(GraphQLErrorFilter.class).anyMatchSafe(
       filter -> filter.isGraphQLErrorSuppressed(element.getProject(), error, element))
     ) {
       return;
@@ -223,7 +219,7 @@ public final class GraphQLSchemaAnnotator implements Annotator {
     });
   }
 
-  private static @NotNull PsiElement getAnnotationAnchor(@NotNull PsiElement element) {
+  private static PsiElement getAnnotationAnchor(PsiElement element) {
     if (element instanceof PsiWhiteSpace) {
       PsiElement next = PsiTreeUtil.skipWhitespacesForward(element);
       if (next != null) {

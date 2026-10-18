@@ -22,15 +22,14 @@ import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLUnexpectedT
 import com.intellij.lang.jsgraphql.types.Internal;
 import com.intellij.lang.jsgraphql.types.language.Type;
 import com.intellij.lang.jsgraphql.types.language.TypeDefinition;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static java.lang.String.format;
 
 @Internal
 public class NotAnInputTypeError extends BaseError {
 
-  public NotAnInputTypeError(@NotNull Type rawType, @NotNull TypeDefinition typeDefinition) {
+  public NotAnInputTypeError(Type rawType, TypeDefinition typeDefinition) {
     super(rawType, format("The type '%s' is not an input type, but was used as an input type", typeDefinition.getName()));
   }
 

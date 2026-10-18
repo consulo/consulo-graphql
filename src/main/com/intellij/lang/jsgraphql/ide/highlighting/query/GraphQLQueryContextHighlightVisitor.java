@@ -9,16 +9,9 @@ package com.intellij.lang.jsgraphql.ide.highlighting.query;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.intellij.codeInsight.highlighting.HighlightManager;
-import com.intellij.codeInsight.highlighting.HighlightManagerImpl;
-import com.intellij.codeInsight.hint.HintManager;
-import com.intellij.codeInsight.hint.HintManagerImpl;
-import com.intellij.codeInsight.hint.HintUtil;
-import com.intellij.ide.util.PropertiesComponent;
-import com.intellij.lang.injection.InjectedLanguageManager;
-import com.intellij.lang.jsgraphql.GraphQLBundle;
 import com.intellij.lang.jsgraphql.ide.highlighting.GraphQLSyntaxAnnotator;
 import com.intellij.lang.jsgraphql.ide.notifications.GraphQLNotificationUtil;
+import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import com.intellij.lang.jsgraphql.psi.GraphQLFragmentDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLFragmentSpread;
 import com.intellij.lang.jsgraphql.psi.GraphQLIdentifier;
@@ -26,34 +19,34 @@ import com.intellij.lang.jsgraphql.psi.GraphQLOperationDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLPsiUtil;
 import com.intellij.lang.jsgraphql.psi.GraphQLSelectionSetOperationDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypedOperationDefinition;
-import com.intellij.notification.Notification;
-import com.intellij.notification.NotificationType;
-import com.intellij.notification.Notifications;
-import com.intellij.openapi.editor.Caret;
-import com.intellij.openapi.editor.Document;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.editor.ScrollType;
-import com.intellij.openapi.editor.markup.RangeHighlighter;
-import com.intellij.openapi.fileEditor.FileDocumentManager;
-import com.intellij.openapi.fileEditor.FileEditorManager;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.NlsContexts;
-import com.intellij.openapi.util.TextRange;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.PsiDocumentManager;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiRecursiveElementVisitor;
-import com.intellij.psi.PsiReference;
-import com.intellij.psi.PsiWhiteSpace;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.psi.util.PsiUtilCore;
-import com.intellij.ui.LightweightHint;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.codeEditor.Caret;
+import consulo.codeEditor.Editor;
+import consulo.codeEditor.ScrollType;
+import consulo.codeEditor.markup.RangeHighlighter;
+import consulo.document.Document;
+import consulo.document.FileDocumentManager;
+import consulo.document.util.TextRange;
+import consulo.fileEditor.FileEditorManager;
+import consulo.language.editor.highlight.HighlightManager;
+import consulo.language.editor.hint.HintManager;
+import consulo.language.inject.InjectedLanguageManager;
+import consulo.language.psi.PsiDocumentManager;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiRecursiveElementVisitor;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.PsiUtilCore;
+import consulo.language.psi.PsiWhiteSpace;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
+import consulo.project.ProjectPropertiesComponent;
+import consulo.project.ui.notification.NotificationService;
+import consulo.project.ui.notification.NotificationType;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.logging.Logger;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.JComponent;
-import java.awt.Point;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -63,12 +56,13 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 public final class GraphQLQueryContextHighlightVisitor {
+  private static final Logger LOG = Logger.getInstance(GraphQLQueryContextHighlightVisitor.class);
 
   private static final String QUERY_SELECT_OPERATION_HINT_PREF_KEY = "JSGraphQL.Query.Select.Operation.Hint";
   private static final String HIDE_LINK = "hide";
   private static final String SELECT_OPERATION_LINK = "select-operation";
 
-  private static String getFragmentKey(GraphQLFragmentDefinition definition) {
+  private static String getFragmentKey(@Nullable GraphQLFragmentDefinition definition) {
     if (definition == null) {
       return "";
     }
@@ -76,8 +70,8 @@ public final class GraphQLQueryContextHighlightVisitor {
   }
 
   private static void removeHighlights(Editor editor, Project project) {
-    HighlightManagerImpl highlightManager = (HighlightManagerImpl)HighlightManager.getInstance(project);
-    for (RangeHighlighter rangeHighlighter : highlightManager.getHighlighters(editor)) {
+    HighlightManager highlightManager = HighlightManager.getInstance(project);
+    for (RangeHighlighter rangeHighlighter : editor.getMarkupModel().getAllHighlighters()) {
       highlightManager.removeSegmentHighlighter(editor, rangeHighlighter);
     }
   }
@@ -88,7 +82,7 @@ public final class GraphQLQueryContextHighlightVisitor {
    * @param editor the editor containing the query buffer
    * @return a query context with minimal query buffer that contains the current selection, operation, or the entire buffer if none is found
    */
-  public static GraphQLQueryContext getQueryContextBufferAndHighlightUnused(@NotNull Editor editor) {
+  public static GraphQLQueryContext getQueryContextBufferAndHighlightUnused(Editor editor) {
     Project project = editor.getProject();
     Document document = editor.getDocument();
 
@@ -165,8 +159,7 @@ public final class GraphQLQueryContextHighlightVisitor {
             // named operation
             showQueryContextHint(
               editor,
-              GraphQLBundle.message(
-                "graphql.hint.text.executed.named.operation",
+              GraphQLLocalize.graphqlHintTextExecutedNamedOperation(
                 getOperationKind(operationAtCursor),
                 operationAtCursor.getNameIdentifier().getText())
             );
@@ -175,7 +168,7 @@ public final class GraphQLQueryContextHighlightVisitor {
             // anonymous operation
             showQueryContextHint(
               editor,
-              GraphQLBundle.message("graphql.hint.text.executed.anonymous.operation", getOperationKind(operationAtCursor))
+              GraphQLLocalize.graphqlHintTextExecutedAnonymousOperation(getOperationKind(operationAtCursor))
             );
           }
           return new GraphQLQueryContext(query.toString(), null);
@@ -186,17 +179,17 @@ public final class GraphQLQueryContextHighlightVisitor {
     // fallback is the entire buffer
     VirtualFile file = FileDocumentManager.getInstance().getFile(document);
     if (file != null) {
-      showQueryContextHint(editor, GraphQLBundle.message("graphql.hint.text.executed.buffer", file.getPresentableName()));
+      showQueryContextHint(editor, GraphQLLocalize.graphqlHintTextExecutedBuffer(file.getPresentableName()));
     }
 
     return new GraphQLQueryContext(document.getText(), null);
   }
 
-  private static @NotNull GraphQLQueryContext runQueryForSelection(@NotNull Project project,
-                                                                   @NotNull Editor editor,
-                                                                   @NotNull PsiFile psiFile,
-                                                                   @NotNull CharSequence buffer,
-                                                                   int bufferLength) {
+  private static GraphQLQueryContext runQueryForSelection(Project project,
+                                                          Editor editor,
+                                                          PsiFile psiFile,
+                                                          CharSequence buffer,
+                                                          int bufferLength) {
     // only send the selection, replacing everything else with line-space preserving whitespace
     StringBuilder query = new StringBuilder(bufferLength);
     Stream<Caret> carets = editor.getCaretModel().getAllCarets().stream();
@@ -245,32 +238,30 @@ public final class GraphQLQueryContextHighlightVisitor {
       highlightUnusedRange(editor, unusedRange);
     }
 
-    showQueryContextHint(editor, GraphQLBundle.message("graphql.editor.hint.text.executed.selection"));
+    showQueryContextHint(editor, GraphQLLocalize.graphqlEditorHintTextExecutedSelection());
 
     return new GraphQLQueryContext(query.toString(), () -> {
-      if (HIDE_LINK.equals(PropertiesComponent.getInstance(project).getValue(QUERY_SELECT_OPERATION_HINT_PREF_KEY))) {
+      if (HIDE_LINK.equals(ProjectPropertiesComponent.getInstance(project).getValue(QUERY_SELECT_OPERATION_HINT_PREF_KEY))) {
         // user has clicked hide to not see this message again
         return;
       }
       // query error callback
       // add a hint to use caret position instead
-      Notification notification = new Notification(
-        GraphQLNotificationUtil.GRAPHQL_NOTIFICATION_GROUP_ID,
-        GraphQLBundle.message("graphql.notification.title.limit.graphql.that.sent.to.server"),
-        GraphQLBundle.message("graphql.editor.query.hint.description", SELECT_OPERATION_LINK, HIDE_LINK),
-        NotificationType.INFORMATION
-      );
-      notification.setListener((source, event) -> {
-        if (HIDE_LINK.equals(event.getDescription())) {
-          PropertiesComponent.getInstance(project).setValue(QUERY_SELECT_OPERATION_HINT_PREF_KEY, HIDE_LINK);
-        }
-        else if (SELECT_OPERATION_LINK.equals(event.getDescription())) {
-          placeCaretInsideFirstOperation(editor, psiFile);
-          removeHighlights(editor, project);
-        }
-        source.expire();
-      });
-      Notifications.Bus.notify(notification, project);
+      NotificationService.getInstance()
+        .newOfType(GraphQLNotificationUtil.NOTIFICATION_GROUP, NotificationType.INFORMATION)
+        .title(GraphQLLocalize.graphqlNotificationTitleLimitGraphqlThatSentToServer())
+        .content(GraphQLLocalize.graphqlEditorQueryHintDescription(SELECT_OPERATION_LINK, HIDE_LINK))
+        .hyperlinkListener((source, event) -> {
+          if (HIDE_LINK.equals(event.getDescription())) {
+            ProjectPropertiesComponent.getInstance(project).setValue(QUERY_SELECT_OPERATION_HINT_PREF_KEY, HIDE_LINK);
+          }
+          else if (SELECT_OPERATION_LINK.equals(event.getDescription())) {
+            placeCaretInsideFirstOperation(editor, psiFile);
+            removeHighlights(editor, project);
+          }
+          source.expire();
+        })
+        .notify(project);
     });
   }
 
@@ -306,15 +297,16 @@ public final class GraphQLQueryContextHighlightVisitor {
    * Shows a query context hint under the current caret position.
    * The hint hides after a few seconds or when the user interacts with the editor
    */
-  private static void showQueryContextHint(Editor editor, @NlsContexts.HintText String hintText) {
-    HintManagerImpl hintManager = HintManagerImpl.getInstanceImpl();
-    JComponent label = HintUtil.createInformationLabel(hintText);
-    LightweightHint lightweightHint = new LightweightHint(label);
-    Point hintPosition = hintManager.getHintPosition(lightweightHint, editor, HintManager.UNDER);
-    hintManager.showEditorHint(lightweightHint, editor, hintPosition, 0, 2000, false, HintManager.UNDER);
+  private static void showQueryContextHint(Editor editor, LocalizeValue hintText) {
+    try {
+      HintManager.getInstance().showInformationHint(editor, hintText, HintManager.UNDER);
+    }
+    catch (UnsupportedOperationException e) {
+      LOG.debug(e);
+    }
   }
 
-  public static @Nullable GraphQLOperationDefinition getOperationAtOffset(@NotNull PsiFile psiFile, int offset) {
+  public static @Nullable GraphQLOperationDefinition getOperationAtOffset(PsiFile psiFile, int offset) {
     if (offset == -1) return null;
     var element = InjectedLanguageManager.getInstance(psiFile.getProject()).findInjectedElementAt(psiFile, offset);
     if (element == null) {
@@ -326,7 +318,7 @@ public final class GraphQLQueryContextHighlightVisitor {
   /**
    * Returns the operation candidate if it's an operation, or <code>null</code>
    */
-  private static GraphQLOperationDefinition asOperationOrNull(PsiElement operationCandidate) {
+  private static @Nullable GraphQLOperationDefinition asOperationOrNull(PsiElement operationCandidate) {
     return PsiTreeUtil.getParentOfType(operationCandidate, GraphQLOperationDefinition.class, false);
   }
 
@@ -375,14 +367,14 @@ public final class GraphQLQueryContextHighlightVisitor {
    * @param findMore            optional function to stop once a specific fragment has been found
    */
   private static void findFragmentsInsideOperation(PsiElement operationOrFragment, Map<String, GraphQLFragmentDefinition> foundFragments,
-                                                   Function<GraphQLFragmentDefinition, Boolean> findMore) {
+                                                   @Nullable Function<GraphQLFragmentDefinition, Boolean> findMore) {
 
     operationOrFragment.accept(new PsiRecursiveElementVisitor() {
 
       private boolean done = false;
 
       @Override
-      public void visitElement(@NotNull PsiElement element) {
+      public void visitElement(PsiElement element) {
         if (done) {
           return;
         }

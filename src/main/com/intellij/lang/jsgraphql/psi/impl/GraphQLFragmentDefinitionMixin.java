@@ -7,23 +7,23 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
+import consulo.language.ast.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLFragmentDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeName;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider;
 import com.intellij.lang.jsgraphql.schema.GraphQLSchemaProvider;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLSchema;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GraphQLFragmentDefinitionMixin extends GraphQLNamedElementImpl
   implements GraphQLFragmentDefinition, GraphQLTypeScopeProvider {
-  public GraphQLFragmentDefinitionMixin(@NotNull ASTNode node) {
+  public GraphQLFragmentDefinitionMixin(ASTNode node) {
     super(node);
   }
 
   @Override
-  public GraphQLType getTypeScope() {
+  public @Nullable GraphQLType getTypeScope() {
     final GraphQLSchema schema = GraphQLSchemaProvider.getInstance(getProject()).getSchemaInfo(this).getSchema();
     if (getTypeCondition() != null) {
       final GraphQLTypeName typeName = getTypeCondition().getTypeName();

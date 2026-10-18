@@ -7,17 +7,16 @@
  */
 package com.intellij.lang.jsgraphql.ide.completion;
 
-import com.intellij.codeInsight.AutoPopupController;
-import com.intellij.codeInsight.completion.InsertHandler;
-import com.intellij.codeInsight.completion.InsertionContext;
-import com.intellij.codeInsight.lookup.LookupElement;
-import com.intellij.openapi.editor.Document;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.editor.EditorModificationUtilEx;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.psi.PsiDocumentManager;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.editor.AutoPopupController;
+import consulo.language.editor.completion.lookup.InsertHandler;
+import consulo.language.editor.completion.lookup.InsertionContext;
+import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.document.Document;
+import consulo.codeEditor.Editor;
+import consulo.codeEditor.util.EditorModificationUtil;
+import consulo.project.Project;
+import consulo.util.lang.StringUtil;
+import consulo.language.psi.PsiDocumentManager;
 
 public class AddColonSpaceInsertHandler implements InsertHandler<LookupElement> {
 
@@ -36,14 +35,14 @@ public class AddColonSpaceInsertHandler implements InsertHandler<LookupElement> 
   }
 
   @Override
-  public void handleInsert(@NotNull InsertionContext context, @NotNull LookupElement item) {
+  public void handleInsert(InsertionContext context, LookupElement item) {
     Editor editor = context.getEditor();
     char completionChar = context.getCompletionChar();
     if (completionChar == ' ' || StringUtil.containsChar(myIgnoreOnChars, completionChar)) return;
     Project project = editor.getProject();
     if (project != null) {
       if (!isCharAtColon(editor)) {
-        EditorModificationUtilEx.insertStringAtCaret(editor, ": ");
+        EditorModificationUtil.insertStringAtCaret(editor, ": ");
         PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
       }
       else {

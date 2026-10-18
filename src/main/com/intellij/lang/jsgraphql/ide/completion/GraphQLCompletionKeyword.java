@@ -1,7 +1,5 @@
 package com.intellij.lang.jsgraphql.ide.completion;
 
-import org.jetbrains.annotations.NotNull;
-
 public enum GraphQLCompletionKeyword {
   QUERY("query"),
   SUBSCRIPTION("subscription"),
@@ -22,13 +20,13 @@ public enum GraphQLCompletionKeyword {
   TRUE("true"),
   FALSE("false");
 
-  private final @NotNull String myText;
+  private final String myText;
 
-  GraphQLCompletionKeyword(@NotNull String text) {
+  GraphQLCompletionKeyword(String text) {
     myText = text;
   }
 
-  public @NotNull String getText() {
+  public String getText() {
     return myText;
   }
 }

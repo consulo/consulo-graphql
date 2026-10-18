@@ -8,12 +8,10 @@
 package com.intellij.lang.jsgraphql.psi;
 
 import com.intellij.lang.jsgraphql.GraphQLLanguage;
-import com.intellij.psi.tree.IElementType;
-import org.jetbrains.annotations.NonNls;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.ast.IElementType;
 
 public class GraphQLTokenType extends IElementType {
-  public GraphQLTokenType(@NotNull @NonNls String debugName) {
+  public GraphQLTokenType(String debugName) {
     super(debugName, GraphQLLanguage.INSTANCE);
   }
 }

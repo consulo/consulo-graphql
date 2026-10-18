@@ -24,9 +24,8 @@ import com.intellij.lang.jsgraphql.types.language.NonNullType;
 import com.intellij.lang.jsgraphql.types.language.Type;
 import com.intellij.lang.jsgraphql.types.language.TypeName;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import com.intellij.util.containers.Stack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.util.collection.Stack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -41,15 +40,15 @@ import static com.intellij.lang.jsgraphql.types.schema.GraphQLNonNull.nonNull;
 @Internal
 public class TypeInfo {
 
-  public static TypeInfo typeInfo(@NotNull Type type) {
+  public static TypeInfo typeInfo(Type type) {
     return new TypeInfo(type);
   }
 
-  private final @NotNull Type rawType;
-  private final @NotNull TypeName typeName;
-  private final @NotNull Stack<Class<?>> decoration = new Stack<>();
+  private final Type rawType;
+  private final TypeName typeName;
+  private final Stack<Class<?>> decoration = new Stack<>();
 
-  private TypeInfo(@NotNull Type type) {
+  private TypeInfo(Type type) {
     this.rawType = assertNotNull(type, () -> "type must not be null");
     while (!(type instanceof TypeName)) {
       if (type instanceof NonNullType) {
@@ -64,15 +63,15 @@ public class TypeInfo {
     this.typeName = (TypeName)type;
   }
 
-  public @NotNull Type getRawType() {
+  public Type getRawType() {
     return rawType;
   }
 
-  public @NotNull TypeName getTypeName() {
+  public TypeName getTypeName() {
     return typeName;
   }
 
-  public @NotNull String getName() {
+  public String getName() {
     return typeName.getName();
   }
 

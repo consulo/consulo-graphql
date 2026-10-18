@@ -7,15 +7,17 @@
  */
 package com.intellij.lang.jsgraphql.ide.injection;
 
-import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.psi.PsiElement;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.annotation.component.ComponentScope;
+import consulo.annotation.component.ExtensionAPI;
+import consulo.application.Application;
+import consulo.language.psi.PsiElement;
+import org.jspecify.annotations.Nullable;
 
+@ExtensionAPI(ComponentScope.APPLICATION)
 public interface GraphQLCommentBasedInjectionHelper {
 
   static @Nullable GraphQLCommentBasedInjectionHelper getInstance() {
-    return ApplicationManager.getApplication().getService(GraphQLCommentBasedInjectionHelper.class);
+    return Application.get().getExtensionPoint(GraphQLCommentBasedInjectionHelper.class).findFirstSafe(helper -> true);
   }
 
   /**
@@ -24,5 +26,5 @@ public interface GraphQLCommentBasedInjectionHelper {
    * @param host the host to check
    * @return <code>true</code> if the host has an active GraphQL injection, <code>false</code> otherwise
    */
-  boolean isGraphQLInjectedUsingComment(@NotNull PsiElement host);
+  boolean isGraphQLInjectedUsingComment(PsiElement host);
 }

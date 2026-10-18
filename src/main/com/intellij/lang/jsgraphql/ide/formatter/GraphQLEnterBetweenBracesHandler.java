@@ -7,16 +7,25 @@
  */
 package com.intellij.lang.jsgraphql.ide.formatter;
 
-import com.intellij.codeInsight.editorActions.enter.EnterBetweenBracesDelegate;
+import com.intellij.lang.jsgraphql.GraphQLLanguage;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.Language;
+import consulo.language.editor.action.EnterBetweenBracesDelegate;
 
 /**
  * Adds a new indented line when pressing enter between [] in an empty GraphQL list
  * in addition to handling pairs of {} and () braces by a default implementation.
  */
+@ExtensionImpl
 public final class GraphQLEnterBetweenBracesHandler extends EnterBetweenBracesDelegate {
 
   @Override
-  protected boolean isBracePair(char c1, char c2) {
+  public boolean isBracePair(char c1, char c2) {
     return super.isBracePair(c1, c2) || c1 == '[' && c2 == ']';
+  }
+
+  @Override
+  public Language getLanguage() {
+    return GraphQLLanguage.INSTANCE;
   }
 }

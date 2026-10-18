@@ -22,7 +22,7 @@ import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLMissingType
 import com.intellij.lang.jsgraphql.types.Internal;
 import com.intellij.lang.jsgraphql.types.language.TypeDefinition;
 import com.intellij.lang.jsgraphql.types.language.TypeName;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static java.lang.String.format;
 

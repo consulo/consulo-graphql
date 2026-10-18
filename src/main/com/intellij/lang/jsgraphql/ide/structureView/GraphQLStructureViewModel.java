@@ -7,23 +7,23 @@
  */
 package com.intellij.lang.jsgraphql.ide.structureView;
 
-import com.intellij.ide.structureView.StructureViewModel;
-import com.intellij.ide.structureView.StructureViewTreeElement;
-import com.intellij.ide.structureView.TextEditorBasedStructureViewModel;
 import com.intellij.lang.jsgraphql.psi.GraphQLElement;
 import com.intellij.lang.jsgraphql.psi.GraphQLElementTypes;
 import com.intellij.lang.jsgraphql.psi.GraphQLField;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.impl.source.tree.LeafPsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.NotNull;
+import consulo.codeEditor.Editor;
+import consulo.fileEditor.structureView.StructureViewModel;
+import consulo.fileEditor.structureView.StructureViewTreeElement;
+import consulo.language.editor.structureView.TextEditorBasedStructureViewModel;
+import consulo.language.psi.LeafPsiElement;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.util.PsiTreeUtil;
+import org.jspecify.annotations.Nullable;
 
 public class GraphQLStructureViewModel extends TextEditorBasedStructureViewModel implements StructureViewModel.ElementInfoProvider {
 
   private final GraphQLStructureViewTreeElement root;
 
-  public GraphQLStructureViewModel(PsiElement root, Editor editor) {
+  public GraphQLStructureViewModel(PsiElement root, @Nullable Editor editor) {
     super(editor, root.getContainingFile());
     this.root = new GraphQLStructureViewTreeElement(root, root);
   }
@@ -63,7 +63,7 @@ public class GraphQLStructureViewModel extends TextEditorBasedStructureViewModel
   }
 
   @Override
-  public @NotNull StructureViewTreeElement getRoot() {
+  public StructureViewTreeElement getRoot() {
     return root;
   }
 }

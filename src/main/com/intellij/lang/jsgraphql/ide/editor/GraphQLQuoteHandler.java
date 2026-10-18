@@ -7,25 +7,34 @@
  */
 package com.intellij.lang.jsgraphql.ide.editor;
 
-import com.intellij.codeInsight.editorActions.SimpleTokenSetQuoteHandler;
+import com.intellij.lang.jsgraphql.GraphQLLanguage;
 import com.intellij.lang.jsgraphql.psi.GraphQLElementTypes;
 import com.intellij.lang.jsgraphql.psi.GraphQLExtendedElementTypes;
-import com.intellij.openapi.editor.highlighter.HighlighterIterator;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.codeEditor.HighlighterIterator;
+import consulo.language.Language;
+import consulo.language.editor.action.LanguageQuoteHandler;
+import consulo.language.editor.action.SimpleTokenSetQuoteHandler;
 
-public final class GraphQLQuoteHandler extends SimpleTokenSetQuoteHandler {
+@ExtensionImpl
+public final class GraphQLQuoteHandler extends SimpleTokenSetQuoteHandler implements LanguageQuoteHandler {
 
   public GraphQLQuoteHandler() {
     super(GraphQLExtendedElementTypes.SINGLE_QUOTES);
   }
 
   @Override
-  public boolean isOpeningQuote(final @NotNull HighlighterIterator iterator, final int offset) {
+  public boolean isOpeningQuote(final HighlighterIterator iterator, final int offset) {
     return iterator.getTokenType() == GraphQLElementTypes.OPEN_QUOTE;
   }
 
   @Override
-  public boolean isClosingQuote(final @NotNull HighlighterIterator iterator, final int offset) {
+  public boolean isClosingQuote(final HighlighterIterator iterator, final int offset) {
     return iterator.getTokenType() == GraphQLElementTypes.CLOSING_QUOTE;
+  }
+
+  @Override
+  public Language getLanguage() {
+    return GraphQLLanguage.INSTANCE;
   }
 }

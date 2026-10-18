@@ -9,14 +9,15 @@ package com.intellij.lang.jsgraphql.ide.introspection;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
-import com.intellij.ide.util.PropertiesComponent;
-import com.intellij.lang.jsgraphql.GraphQLBundle;
+import com.intellij.lang.jsgraphql.GraphQLSettings;
 import com.intellij.lang.jsgraphql.ide.config.GraphQLConfigListener;
 import com.intellij.lang.jsgraphql.ide.config.GraphQLConfigProvider;
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLConfig;
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLConfigEndpoint;
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLProjectConfig;
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLSchemaPointer;
+import com.intellij.lang.jsgraphql.ide.notifications.GraphQLNotificationUtil;
+import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import com.intellij.lang.jsgraphql.schema.GraphQLKnownTypes;
 import com.intellij.lang.jsgraphql.schema.GraphQLRegistryInfo;
 import com.intellij.lang.jsgraphql.schema.GraphQLSchemaInfo;
@@ -27,31 +28,34 @@ import com.intellij.lang.jsgraphql.types.schema.idl.SchemaPrinter;
 import com.intellij.lang.jsgraphql.types.schema.idl.UnExecutableSchemaGenerator;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.SchemaProblem;
 import com.intellij.lang.jsgraphql.ui.GraphQLUIProjectService;
-import com.intellij.notification.Notification;
-import com.intellij.notification.NotificationAction;
-import com.intellij.notification.NotificationType;
-import com.intellij.notification.Notifications;
-import com.intellij.openapi.Disposable;
-import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.application.ModalityState;
-import com.intellij.openapi.application.ReadAction;
-import com.intellij.openapi.components.Service;
-import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.openapi.fileEditor.FileEditorManager;
-import com.intellij.openapi.options.advanced.AdvancedSettings;
-import com.intellij.openapi.progress.ProcessCanceledException;
-import com.intellij.openapi.project.DumbService;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Ref;
-import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.openapi.vfs.StandardFileSystems;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.util.Consumer;
-import com.intellij.util.containers.ContainerUtil;
-import com.intellij.util.messages.MessageBusConnection;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.annotation.component.ComponentScope;
+import consulo.annotation.component.ServiceAPI;
+import consulo.annotation.component.ServiceImpl;
+import consulo.application.ApplicationManager;
+import consulo.application.ReadAction;
+import consulo.component.ProcessCanceledException;
+import consulo.component.PropertiesComponent;
+import consulo.component.messagebus.MessageBusConnection;
+import consulo.disposer.Disposable;
+import consulo.fileEditor.FileEditorManager;
+import consulo.logging.Logger;
+import consulo.project.DumbService;
+import consulo.project.Project;
+import consulo.project.ProjectPropertiesComponent;
+import consulo.project.ui.notification.Notification;
+import consulo.project.ui.notification.NotificationAction;
+import consulo.project.ui.notification.NotificationService;
+import consulo.ui.ModalityState;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.ex.action.AnActionEvent;
+import consulo.util.collection.ContainerUtil;
+import consulo.util.lang.StringUtil;
+import consulo.util.lang.ref.Ref;
+import consulo.virtualFileSystem.StandardFileSystems;
+import consulo.virtualFileSystem.VirtualFile;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -62,12 +66,14 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
-import static com.intellij.lang.jsgraphql.ide.notifications.GraphQLNotificationUtil.GRAPHQL_NOTIFICATION_GROUP_ID;
 import static com.intellij.lang.jsgraphql.ide.notifications.GraphQLNotificationUtil.handleIntrospectionError;
 import static com.intellij.lang.jsgraphql.ide.notifications.GraphQLNotificationUtil.showInvalidConfigurationNotification;
 
-@Service(Service.Level.PROJECT)
+@ServiceAPI(ComponentScope.PROJECT)
+@ServiceImpl
+@Singleton
 public final class GraphQLIntrospectionService implements Disposable {
   private static final Logger LOG = Logger.getInstance(GraphQLIntrospectionService.class);
 
@@ -76,16 +82,19 @@ public final class GraphQLIntrospectionService implements Disposable {
   private volatile GraphQLIntrospectionTask latestIntrospection = null;
   private final AtomicBoolean myIntrospected = new AtomicBoolean();
   private final Project myProject;
+  private final NotificationService myNotificationService;
 
-  public static GraphQLIntrospectionService getInstance(@NotNull Project project) {
-    return project.getService(GraphQLIntrospectionService.class);
+  public static GraphQLIntrospectionService getInstance(Project project) {
+    return project.getInstance(GraphQLIntrospectionService.class);
   }
 
-  public GraphQLIntrospectionService(@NotNull Project project) {
+  @Inject
+  public GraphQLIntrospectionService(Project project, NotificationService notificationService) {
     myProject = project;
+    myNotificationService = notificationService;
 
     MessageBusConnection connection = project.getMessageBus().connect(this);
-    connection.subscribe(GraphQLConfigListener.TOPIC, () -> {
+    connection.subscribe(GraphQLConfigListener.class, () -> {
       latestIntrospection = null;
 
       if (myIntrospected.compareAndSet(false, true)) {
@@ -98,12 +107,13 @@ public final class GraphQLIntrospectionService implements Disposable {
     return latestIntrospection;
   }
 
-  public void performIntrospectionQuery(@NotNull GraphQLConfigEndpoint selectedEndpoint) {
+  @RequiredUIAccess
+  public void performIntrospectionQuery(GraphQLConfigEndpoint selectedEndpoint) {
     // store the endpoint before substituting environment variables
     GraphQLIntrospectionTask introspectionTask = new GraphQLIntrospectionTask(myProject, selectedEndpoint);
     latestIntrospection = introspectionTask;
 
-    var preparedEndpoint = GraphQLIntrospectionUtil.promptForEnvVariables(myProject, selectedEndpoint);
+    GraphQLConfigEndpoint preparedEndpoint = GraphQLIntrospectionUtil.promptForEnvVariables(myProject, selectedEndpoint);
     if (preparedEndpoint == null || !isEndpointConfigurationValid(preparedEndpoint)) return;
 
     GraphQLIntrospectionQueryExecutor.getInstance(myProject).runIntrospectionQuery(preparedEndpoint, introspectionTask);
@@ -114,7 +124,7 @@ public final class GraphQLIntrospectionService implements Disposable {
     VirtualFile configFile = projectConfig != null ? projectConfig.getFile() : null;
     if (projectConfig == null || configFile == null) {
       showInvalidConfigurationNotification(
-        GraphQLBundle.message("graphql.notification.introspection.endpoint.config.not.found"),
+        GraphQLLocalize.graphqlNotificationIntrospectionEndpointConfigNotFound(),
         endpoint.getFile(),
         myProject
       );
@@ -123,7 +133,7 @@ public final class GraphQLIntrospectionService implements Disposable {
 
     if (StringUtil.isEmptyOrSpaces(endpoint.getUrl())) {
       showInvalidConfigurationNotification(
-        GraphQLBundle.message("graphql.notification.introspection.empty.endpoint.url"),
+        GraphQLLocalize.graphqlNotificationIntrospectionEmptyEndpointUrl(),
         endpoint.getFile(),
         myProject
       );
@@ -136,12 +146,10 @@ public final class GraphQLIntrospectionService implements Disposable {
     if (StringUtil.isEmptyOrSpaces(schemaPath)) {
       if (pointer == null || !pointer.isRemote()) {
         showInvalidConfigurationNotification(
-          GraphQLBundle.message(
-            "graphql.notification.introspection.empty.schema.path",
-            pointer != null ? GraphQLBundle.message(
-              "graphql.notification.introspection.empty.schema.path.provided",
+          GraphQLLocalize.graphqlNotificationIntrospectionEmptySchemaPath(
+            pointer != null ? GraphQLLocalize.graphqlNotificationIntrospectionEmptySchemaPathProvided(
               pointer.getPattern()
-            ) : ""
+            ).get() : ""
           ),
           endpoint.getFile(),
           myProject
@@ -149,7 +157,7 @@ public final class GraphQLIntrospectionService implements Disposable {
       }
       else {
         showInvalidConfigurationNotification(
-          GraphQLBundle.message("graphql.notification.introspection.unable.to.build.path"),
+          GraphQLLocalize.graphqlNotificationIntrospectionUnableToBuildPath(),
           endpoint.getFile(),
           myProject
         );
@@ -161,34 +169,35 @@ public final class GraphQLIntrospectionService implements Disposable {
   }
 
   public @Nullable NotificationAction createTrustAllHostsAction() {
-    PropertiesComponent propertiesComponent = PropertiesComponent.getInstance(myProject);
+    PropertiesComponent propertiesComponent = ProjectPropertiesComponent.getInstance(myProject);
     if (propertiesComponent.isTrueValue(GRAPHQL_TRUST_ALL_HOSTS)) return null;
 
-    return NotificationAction.createSimpleExpiring(
-      GraphQLBundle.message("graphql.notification.trust.all.hosts"),
-      () -> propertiesComponent.setValue(GRAPHQL_TRUST_ALL_HOSTS, true));
+    return NotificationAction.createExpiring(
+      GraphQLLocalize.graphqlNotificationTrustAllHosts(),
+      (e, notification) -> propertiesComponent.setValue(GRAPHQL_TRUST_ALL_HOSTS, true));
   }
 
-  public static @NotNull String printIntrospectionAsGraphQL(@NotNull Project project, @NotNull String introspectionJson) {
+  public static String printIntrospectionAsGraphQL(Project project, String introspectionJson) {
     return printIntrospectionAsGraphQL(project, GraphQLQueryClient.parseResponseJsonAsMap(introspectionJson));
   }
 
-  public static @NotNull String printIntrospectionAsGraphQL(@NotNull Project project, @NotNull Map<String, Object> introspection) {
+  public static String printIntrospectionAsGraphQL(Project project, Map<String, Object> introspection) {
     introspection = getIntrospectionSchemaDataFromParsedResponse(introspection);
 
-    if (AdvancedSettings.getBoolean("graphql.introspection.skip.default.values")) {
+    GraphQLSettings settings = GraphQLSettings.getSettings(project);
+    if (settings.isIntrospectionSkipDefaultValues()) {
       // strip out the defaultValues that are potentially non-spec compliant
       Ref<Consumer<Object>> defaultValueVisitJson = Ref.create();
       defaultValueVisitJson.set((value) -> {
         if (value instanceof Collection) {
-          ((Collection<?>)value).forEach(colValue -> defaultValueVisitJson.get().consume(colValue));
+          ((Collection<?>)value).forEach(colValue -> defaultValueVisitJson.get().accept(colValue));
         }
         else if (value instanceof Map) {
           ((Map<?, ?>)value).remove("defaultValue");
-          ((Map<?, ?>)value).values().forEach(mapValue -> defaultValueVisitJson.get().consume(mapValue));
+          ((Map<?, ?>)value).values().forEach(mapValue -> defaultValueVisitJson.get().accept(mapValue));
         }
       });
-      defaultValueVisitJson.get().consume(introspection);
+      defaultValueVisitJson.get().accept(introspection);
     }
 
     Document schemaDefinition = new GraphQLIntrospectionResultToSchema(project).createSchemaDefinition(introspection);
@@ -196,7 +205,7 @@ public final class GraphQLIntrospectionService implements Disposable {
       .defaultOptions()
       .includeScalarTypes(true)
       .includeSchemaDefinition(true)
-      .includeEmptyTypes(AdvancedSettings.getBoolean("graphql.introspection.include.empty.types"))
+      .includeEmptyTypes(settings.isIntrospectionIncludeEmptyTypes())
       .includeDirectives(directive -> !GraphQLKnownTypes.DEFAULT_DIRECTIVES.contains(directive.getName()));
 
     GraphQLRegistryInfo registryInfo = new GraphQLRegistryInfo(new SchemaParser().buildRegistry(schemaDefinition), false);
@@ -234,12 +243,12 @@ public final class GraphQLIntrospectionService implements Disposable {
     SDL
   }
 
-  record IntrospectionOutput(@NotNull String schemaText, @NotNull IntrospectionOutputFormat format) {
+  record IntrospectionOutput(String schemaText, IntrospectionOutputFormat format) {
   }
 
-  private static @Nullable Map<String, Object> parseIntrospectionResponse(@NotNull Project project,
-                                                                          @NotNull GraphQLConfigEndpoint endpoint,
-                                                                          @NotNull String introspectionResponse) {
+  private static @Nullable Map<String, Object> parseIntrospectionResponse(Project project,
+                                                                          GraphQLConfigEndpoint endpoint,
+                                                                          String introspectionResponse) {
     try {
       Map<String, Object> introspection = GraphQLQueryClient.parseResponseJsonAsMap(introspectionResponse);
       if (GraphQLIntrospectionUtil.getErrorCountFromResponse(introspection) > 0) {
@@ -249,17 +258,17 @@ public final class GraphQLIntrospectionService implements Disposable {
     }
     catch (JsonParseException exception) {
       handleIntrospectionError(project, endpoint, exception,
-                               GraphQLBundle.message("graphql.notification.introspection.parse.error"),
+                               GraphQLLocalize.graphqlNotificationIntrospectionParseError().get(),
                                introspectionResponse);
       return null;
     }
   }
 
-  static @Nullable IntrospectionOutput parseIntrospectionOutput(@NotNull Project project,
-                                                                @NotNull GraphQLConfigEndpoint endpoint,
-                                                                @NotNull String schemaPath,
-                                                                @NotNull String rawIntrospectionResponse) {
-    var parsedIntrospection = parseIntrospectionResponse(project, endpoint, rawIntrospectionResponse);
+  static @Nullable IntrospectionOutput parseIntrospectionOutput(Project project,
+                                                                GraphQLConfigEndpoint endpoint,
+                                                                String schemaPath,
+                                                                String rawIntrospectionResponse) {
+    Map<String, Object> parsedIntrospection = parseIntrospectionResponse(project, endpoint, rawIntrospectionResponse);
     if (parsedIntrospection == null) return null;
 
     IntrospectionOutputFormat format = schemaPath.endsWith(".json") ? IntrospectionOutputFormat.JSON : IntrospectionOutputFormat.SDL;
@@ -269,7 +278,7 @@ public final class GraphQLIntrospectionService implements Disposable {
       String schemaText = format == IntrospectionOutputFormat.SDL ? schemaAsSDL : rawIntrospectionResponse;
       return new IntrospectionOutput(schemaText, format);
     }
-    catch (CancellationException exception) {
+    catch (ProcessCanceledException | CancellationException exception) {
       throw exception;
     }
     catch (Exception exception) {
@@ -279,7 +288,7 @@ public final class GraphQLIntrospectionService implements Disposable {
   }
 
   @SuppressWarnings("unchecked")
-  private static @NotNull Map<String, Object> getIntrospectionSchemaDataFromParsedResponse(@NotNull Map<String, Object> introspection) {
+  private static Map<String, Object> getIntrospectionSchemaDataFromParsedResponse(Map<String, Object> introspection) {
     if (introspection.containsKey("__schema")) {
       return introspection;
     }
@@ -289,15 +298,15 @@ public final class GraphQLIntrospectionService implements Disposable {
       Object errorsValue = introspection.get("errors");
       if (errorsValue instanceof Collection<?> && !((Collection<?>)errorsValue).isEmpty()) {
         throw new IllegalArgumentException(
-          GraphQLBundle.message("graphql.introspection.errors", new Gson().toJson(errorsValue)));
+          GraphQLLocalize.graphqlIntrospectionErrors(new Gson().toJson(errorsValue)).get());
       }
     }
     if (!introspection.containsKey("data")) {
-      throw new IllegalArgumentException(GraphQLBundle.message("graphql.introspection.missing.data"));
+      throw new IllegalArgumentException(GraphQLLocalize.graphqlIntrospectionMissingData().get());
     }
     introspection = (Map<String, Object>)introspection.get("data");
     if (!introspection.containsKey("__schema")) {
-      throw new IllegalArgumentException(GraphQLBundle.message("graphql.introspection.missing.schema"));
+      throw new IllegalArgumentException(GraphQLLocalize.graphqlIntrospectionMissingSchema().get());
     }
     return introspection;
   }
@@ -305,20 +314,24 @@ public final class GraphQLIntrospectionService implements Disposable {
   private void introspectEndpoints() {
     DumbService.getInstance(myProject).smartInvokeLater(() -> {
       ApplicationManager.getApplication().executeOnPooledThread(() -> {
+        if (myProject.isDisposed()) {
+          return;
+        }
+
         Set<String> visitedUrls = new HashSet<>();
 
-        var configList = GraphQLConfigProvider.getInstance(myProject).getAllConfigs().stream()
+        List<GraphQLProjectConfig> configList = GraphQLConfigProvider.getInstance(myProject).getAllConfigs().stream()
           .map(GraphQLConfig::getDefault)
           .filter(Objects::nonNull)
           .toList();
 
-        for (var config : configList) {
+        for (GraphQLProjectConfig config : configList) {
           GraphQLSchemaPointer schemaPointer = ContainerUtil.getFirstItem(config.getSchema());
           if (schemaPointer == null) {
             continue;
           }
 
-          var schemaPath = schemaPointer.getFilePath();
+          String schemaPath = schemaPointer.getFilePath();
           if (schemaPath == null) {
             continue;
           }
@@ -333,27 +346,29 @@ public final class GraphQLIntrospectionService implements Disposable {
               continue;
             }
 
-            Notification introspect = new Notification(
-              GRAPHQL_NOTIFICATION_GROUP_ID,
-              GraphQLBundle.message("graphql.notification.load.schema.from.endpoint.title"),
-              GraphQLBundle.message("graphql.notification.load.schema.from.endpoint.body", endpoint.getDisplayName()),
-              NotificationType.INFORMATION
-            ).setImportant(true);
+            Notification introspect = myNotificationService
+              .newInfo(GraphQLNotificationUtil.NOTIFICATION_GROUP)
+              .title(GraphQLLocalize.graphqlNotificationLoadSchemaFromEndpointTitle())
+              .content(GraphQLLocalize.graphqlNotificationLoadSchemaFromEndpointBody(endpoint.getDisplayName()))
+              .important()
+              .create();
 
 
             introspect.addAction(new NotificationAction(
-              GraphQLBundle.message("graphql.notification.load.schema.from.endpoint.action", url)) {
+              GraphQLLocalize.graphqlNotificationLoadSchemaFromEndpointAction(url)) {
+              @RequiredUIAccess
               @Override
-              public void actionPerformed(@NotNull AnActionEvent e, @NotNull Notification notification) {
+              public void actionPerformed(AnActionEvent e, Notification notification) {
                 performIntrospectionQuery(endpoint);
               }
             });
 
-            VirtualFile schemaFile = ReadAction.computeBlocking(() -> StandardFileSystems.local().findFileByPath(schemaPath));
+            VirtualFile schemaFile = ReadAction.compute(() -> StandardFileSystems.local().findFileByPath(schemaPath));
             if (schemaFile != null) {
-              introspect.addAction(new NotificationAction(GraphQLBundle.message("graphql.notification.content.open.schema.file")) {
+              introspect.addAction(new NotificationAction(GraphQLLocalize.graphqlNotificationContentOpenSchemaFile()) {
+                @RequiredUIAccess
                 @Override
-                public void actionPerformed(@NotNull AnActionEvent e, @NotNull Notification notification) {
+                public void actionPerformed(AnActionEvent e, Notification notification) {
                   if (schemaFile.isValid()) {
                     FileEditorManager.getInstance(myProject).openFile(schemaFile, true);
                   }
@@ -363,7 +378,7 @@ public final class GraphQLIntrospectionService implements Disposable {
                 }
               });
             }
-            Notifications.Bus.notify(introspect);
+            introspect.notify(null);
           }
         }
       });

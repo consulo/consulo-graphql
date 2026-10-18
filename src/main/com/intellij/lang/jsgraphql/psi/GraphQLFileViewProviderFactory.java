@@ -1,23 +1,30 @@
 package com.intellij.lang.jsgraphql.psi;
 
-import com.intellij.lang.Language;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.psi.FileViewProvider;
-import com.intellij.psi.FileViewProviderFactory;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.SingleRootFileViewProvider;
-import org.jetbrains.annotations.NotNull;
+import com.intellij.lang.jsgraphql.GraphQLLanguage;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.Language;
+import consulo.language.file.FileViewProvider;
+import consulo.language.file.LanguageFileViewProviderFactory;
+import consulo.language.impl.file.SingleRootFileViewProvider;
+import consulo.language.psi.PsiManager;
+import consulo.virtualFileSystem.VirtualFile;
 
-public final class GraphQLFileViewProviderFactory implements FileViewProviderFactory {
+@ExtensionImpl
+public final class GraphQLFileViewProviderFactory implements LanguageFileViewProviderFactory {
   @Override
-  public @NotNull FileViewProvider createFileViewProvider(@NotNull VirtualFile file,
-                                                          Language language,
-                                                          @NotNull PsiManager manager,
-                                                          boolean eventSystemEnabled) {
+  public FileViewProvider createFileViewProvider(VirtualFile file,
+                                                 Language language,
+                                                 PsiManager manager,
+                                                 boolean eventSystemEnabled) {
     if (!SingleRootFileViewProvider.isTooLargeForContentLoading(file)) {
       // GraphQL schema files are expected to be huge unfortunately
       SingleRootFileViewProvider.doNotCheckFileSizeLimit(file);
     }
     return new SingleRootFileViewProvider(manager, file, eventSystemEnabled);
+  }
+
+  @Override
+  public Language getLanguage() {
+    return GraphQLLanguage.INSTANCE;
   }
 }

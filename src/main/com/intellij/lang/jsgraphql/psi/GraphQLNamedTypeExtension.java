@@ -7,7 +7,7 @@
  */
 package com.intellij.lang.jsgraphql.psi;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Implemented by type system extensions, e.g. 'extend type'/'extend interface'/'extend input'/'extend enum'/'extend union'/'extend scalar'

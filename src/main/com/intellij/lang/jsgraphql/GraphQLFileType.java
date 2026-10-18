@@ -7,16 +7,13 @@
  */
 package com.intellij.lang.jsgraphql;
 
-import com.intellij.ide.scratch.ScratchUtil;
+import consulo.language.editor.scratch.ScratchUtil;
 import com.intellij.lang.jsgraphql.icons.GraphQLIcons;
-import com.intellij.openapi.fileTypes.LanguageFileType;
-import com.intellij.openapi.util.NlsContexts;
-import com.intellij.openapi.vfs.VirtualFile;
-import org.jetbrains.annotations.NonNls;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import javax.swing.Icon;
+import consulo.language.file.LanguageFileType;
+import consulo.virtualFileSystem.VirtualFile;
+import org.jspecify.annotations.Nullable;
+import consulo.localize.LocalizeValue;
+import consulo.ui.image.Image;
 
 public final class GraphQLFileType extends LanguageFileType {
   public static final GraphQLFileType INSTANCE = new GraphQLFileType();
@@ -26,22 +23,22 @@ public final class GraphQLFileType extends LanguageFileType {
   }
 
   @Override
-  public @NonNls @NotNull String getName() {
+  public String getId() {
     return GraphQLConstants.GraphQL;
   }
 
   @Override
-  public @NlsContexts.Label @NotNull String getDescription() {
-    return GraphQLConstants.GraphQL;
+  public LocalizeValue getDescription() {
+    return LocalizeValue.of(GraphQLConstants.GraphQL);
   }
 
   @Override
-  public @NotNull String getDefaultExtension() {
+  public String getDefaultExtension() {
     return "graphql";
   }
 
   @Override
-  public @NotNull Icon getIcon() {
+  public Image getIcon() {
     return GraphQLIcons.FILE;
   }
 

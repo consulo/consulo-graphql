@@ -7,20 +7,19 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
+import consulo.language.ast.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLElement;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiNamedElement;
-import com.intellij.util.IncorrectOperationException;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiNamedElement;
+import consulo.language.util.IncorrectOperationException;
 
 public abstract class GraphQLVariableMixin extends GraphQLElementImpl implements GraphQLElement, PsiNamedElement {
-  public GraphQLVariableMixin(@NotNull ASTNode node) {
+  public GraphQLVariableMixin(ASTNode node) {
     super(node);
   }
 
   @Override
-  public PsiElement setName(@NotNull String s) throws IncorrectOperationException {
+  public PsiElement setName(String s) throws IncorrectOperationException {
     throw new IncorrectOperationException("Not implemented yet");
   }
 

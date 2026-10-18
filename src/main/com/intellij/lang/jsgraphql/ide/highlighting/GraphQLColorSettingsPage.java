@@ -7,59 +7,59 @@
  */
 package com.intellij.lang.jsgraphql.ide.highlighting;
 
-import com.intellij.lang.jsgraphql.GraphQLBundle;
 import com.intellij.lang.jsgraphql.GraphQLConstants;
-import com.intellij.lang.jsgraphql.icons.GraphQLIcons;
-import com.intellij.openapi.editor.colors.TextAttributesKey;
-import com.intellij.openapi.fileTypes.SyntaxHighlighter;
-import com.intellij.openapi.options.colors.AttributesDescriptor;
-import com.intellij.openapi.options.colors.ColorDescriptor;
-import com.intellij.openapi.options.colors.ColorSettingsPage;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.colorScheme.TextAttributesKey;
+import consulo.colorScheme.setting.AttributesDescriptor;
+import consulo.colorScheme.setting.ColorDescriptor;
+import consulo.language.editor.colorScheme.setting.ColorSettingsPage;
+import consulo.language.editor.highlight.SyntaxHighlighter;
+import consulo.localize.LocalizeValue;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.Icon;
 import java.util.HashMap;
 import java.util.Map;
 
+@ExtensionImpl
 public final class GraphQLColorSettingsPage implements ColorSettingsPage {
   private static final AttributesDescriptor[] DESCRIPTORS = new AttributesDescriptor[]{
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.keyword"), GraphQLSyntaxHighlighter.KEYWORD),
+      GraphQLLocalize.graphqlAttributeDescriptorKeyword(), GraphQLSyntaxHighlighter.KEYWORD),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.number"), GraphQLSyntaxHighlighter.NUMBER),
+      GraphQLLocalize.graphqlAttributeDescriptorNumber(), GraphQLSyntaxHighlighter.NUMBER),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.string"), GraphQLSyntaxHighlighter.STRING),
+      GraphQLLocalize.graphqlAttributeDescriptorString(), GraphQLSyntaxHighlighter.STRING),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.comment"), GraphQLSyntaxHighlighter.COMMENT),
+      GraphQLLocalize.graphqlAttributeDescriptorComment(), GraphQLSyntaxHighlighter.COMMENT),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.operation.definition"), GraphQLSyntaxAnnotator.OPERATION_DEFINITION),
+      GraphQLLocalize.graphqlAttributeDescriptorOperationDefinition(), GraphQLSyntaxAnnotator.OPERATION_DEFINITION),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.fragment.definition"), GraphQLSyntaxAnnotator.FRAGMENT_DEFINITION),
+      GraphQLLocalize.graphqlAttributeDescriptorFragmentDefinition(), GraphQLSyntaxAnnotator.FRAGMENT_DEFINITION),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.fragment.spread"), GraphQLSyntaxAnnotator.FRAGMENT_SPREAD),
+      GraphQLLocalize.graphqlAttributeDescriptorFragmentSpread(), GraphQLSyntaxAnnotator.FRAGMENT_SPREAD),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.field.name"), GraphQLSyntaxAnnotator.FIELD_NAME),
+      GraphQLLocalize.graphqlAttributeDescriptorFieldName(), GraphQLSyntaxAnnotator.FIELD_NAME),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.field.alias"), GraphQLSyntaxAnnotator.FIELD_ALIAS),
+      GraphQLLocalize.graphqlAttributeDescriptorFieldAlias(), GraphQLSyntaxAnnotator.FIELD_ALIAS),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.parameter"), GraphQLSyntaxAnnotator.PARAMETER),
+      GraphQLLocalize.graphqlAttributeDescriptorParameter(), GraphQLSyntaxAnnotator.PARAMETER),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.argument"), GraphQLSyntaxAnnotator.ARGUMENT),
+      GraphQLLocalize.graphqlAttributeDescriptorArgument(), GraphQLSyntaxAnnotator.ARGUMENT),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.object.field"), GraphQLSyntaxAnnotator.OBJECT_FIELD),
+      GraphQLLocalize.graphqlAttributeDescriptorObjectField(), GraphQLSyntaxAnnotator.OBJECT_FIELD),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.variable.definition"), GraphQLSyntaxAnnotator.VARIABLE_DEFINITION),
+      GraphQLLocalize.graphqlAttributeDescriptorVariableDefinition(), GraphQLSyntaxAnnotator.VARIABLE_DEFINITION),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.variable"), GraphQLSyntaxAnnotator.VARIABLE),
+      GraphQLLocalize.graphqlAttributeDescriptorVariable(), GraphQLSyntaxAnnotator.VARIABLE),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.type.name"), GraphQLSyntaxAnnotator.TYPE_NAME),
+      GraphQLLocalize.graphqlAttributeDescriptorTypeName(), GraphQLSyntaxAnnotator.TYPE_NAME),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.constant"), GraphQLSyntaxAnnotator.CONSTANT),
+      GraphQLLocalize.graphqlAttributeDescriptorConstant(), GraphQLSyntaxAnnotator.CONSTANT),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.directive"), GraphQLSyntaxAnnotator.DIRECTIVE),
+      GraphQLLocalize.graphqlAttributeDescriptorDirective(), GraphQLSyntaxAnnotator.DIRECTIVE),
     new AttributesDescriptor(
-      GraphQLBundle.messagePointer("graphql.attribute.descriptor.unused.fragment"), GraphQLSyntaxAnnotator.UNUSED_FRAGMENT),
+      GraphQLLocalize.graphqlAttributeDescriptorUnusedFragment(), GraphQLSyntaxAnnotator.UNUSED_FRAGMENT),
   };
 
   private static final Map<String, TextAttributesKey> TAG_TO_DESCRIPTOR_MAP = new HashMap<>();
@@ -82,17 +82,12 @@ public final class GraphQLColorSettingsPage implements ColorSettingsPage {
   }
 
   @Override
-  public @Nullable Icon getIcon() {
-    return GraphQLIcons.FILE;
-  }
-
-  @Override
-  public @NotNull SyntaxHighlighter getHighlighter() {
+  public SyntaxHighlighter getHighlighter() {
     return new GraphQLSyntaxHighlighter();
   }
 
   @Override
-  public @NotNull String getDemoText() {
+  public String getDemoText() {
     return """
       # Comment
 
@@ -134,17 +129,17 @@ public final class GraphQLColorSettingsPage implements ColorSettingsPage {
   }
 
   @Override
-  public AttributesDescriptor @NotNull [] getAttributeDescriptors() {
+  public AttributesDescriptor[] getAttributeDescriptors() {
     return DESCRIPTORS;
   }
 
   @Override
-  public @NotNull ColorDescriptor @NotNull [] getColorDescriptors() {
+  public ColorDescriptor[] getColorDescriptors() {
     return ColorDescriptor.EMPTY_ARRAY;
   }
 
   @Override
-  public @NotNull String getDisplayName() {
-    return GraphQLConstants.GraphQL;
+  public LocalizeValue getDisplayName() {
+    return LocalizeValue.of(GraphQLConstants.GraphQL);
   }
 }

@@ -11,30 +11,29 @@ import com.intellij.lang.jsgraphql.ide.injection.GraphQLInjectionUtils;
 import com.intellij.lang.jsgraphql.ide.search.GraphQLFileTypesProvider;
 import com.intellij.lang.jsgraphql.psi.GraphQLDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLFragmentDefinition;
-import com.intellij.openapi.util.Ref;
-import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiLanguageInjectionHost;
-import com.intellij.psi.PsiRecursiveElementVisitor;
-import com.intellij.psi.text.BlockSupport;
-import com.intellij.psi.xml.XmlFile;
-import com.intellij.util.indexing.DataIndexer;
-import com.intellij.util.indexing.FileBasedIndex;
-import com.intellij.util.indexing.FileBasedIndexExtension;
-import com.intellij.util.indexing.FileContent;
-import com.intellij.util.indexing.ID;
-import com.intellij.util.io.BooleanDataDescriptor;
-import com.intellij.util.io.DataExternalizer;
-import com.intellij.util.io.EnumeratorStringDescriptor;
-import com.intellij.util.io.KeyDescriptor;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.index.io.BooleanDataDescriptor;
+import consulo.index.io.DataIndexer;
+import consulo.index.io.EnumeratorStringDescriptor;
+import consulo.index.io.ID;
+import consulo.index.io.KeyDescriptor;
+import consulo.index.io.data.DataExternalizer;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiLanguageInjectionHost;
+import consulo.language.psi.PsiRecursiveElementVisitor;
+import consulo.language.psi.stub.FileBasedIndex;
+import consulo.language.psi.stub.FileBasedIndexExtension;
+import consulo.language.psi.stub.FileContent;
+import consulo.util.lang.StringUtil;
+import consulo.util.lang.ref.Ref;
 
 import java.util.Collections;
 
 /**
  * Index for processing files that contain one or more GraphQL fragment definitions
  */
+@ExtensionImpl
 public final class GraphQLFragmentNameIndex extends FileBasedIndexExtension<String, Boolean> {
 
   public static final ID<String, Boolean> NAME = ID.create("GraphQLFragmentNameIndex");
@@ -50,14 +49,11 @@ public final class GraphQLFragmentNameIndex extends FileBasedIndexExtension<Stri
     }
 
     PsiFile psiFile = inputData.getPsiFile();
-    if (psiFile instanceof XmlFile && BlockSupport.isTooDeep(psiFile)) {
-      return Collections.emptyMap();
-    }
 
     Ref<Boolean> hasFragments = Ref.create(false);
     PsiRecursiveElementVisitor identifierVisitor = new PsiRecursiveElementVisitor() {
       @Override
-      public void visitElement(@NotNull PsiElement element) {
+      public void visitElement(PsiElement element) {
         if (hasFragments.get()) {
           // done
           return;
@@ -89,22 +85,22 @@ public final class GraphQLFragmentNameIndex extends FileBasedIndexExtension<Stri
   };
 
   @Override
-  public @NotNull ID<String, Boolean> getName() {
+  public ID<String, Boolean> getName() {
     return NAME;
   }
 
   @Override
-  public @NotNull DataIndexer<String, Boolean, FileContent> getIndexer() {
+  public DataIndexer<String, Boolean, FileContent> getIndexer() {
     return myDataIndexer;
   }
 
   @Override
-  public @NotNull KeyDescriptor<String> getKeyDescriptor() {
+  public KeyDescriptor<String> getKeyDescriptor() {
     return new EnumeratorStringDescriptor();
   }
 
   @Override
-  public @NotNull DataExternalizer<Boolean> getValueExternalizer() {
+  public DataExternalizer<Boolean> getValueExternalizer() {
     return BooleanDataDescriptor.INSTANCE;
   }
 
@@ -114,8 +110,8 @@ public final class GraphQLFragmentNameIndex extends FileBasedIndexExtension<Stri
   }
 
   @Override
-  public @NotNull FileBasedIndex.InputFilter getInputFilter() {
-    return file -> GraphQLFileTypesProvider.getService().isAcceptedFile(file);
+  public FileBasedIndex.InputFilter getInputFilter() {
+    return (project, file) -> GraphQLFileTypesProvider.getService().isAcceptedFile(file);
   }
 
   @Override

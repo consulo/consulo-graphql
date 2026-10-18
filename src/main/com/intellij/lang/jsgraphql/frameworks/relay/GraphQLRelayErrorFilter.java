@@ -12,21 +12,22 @@ import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLUnresolvedR
 import com.intellij.lang.jsgraphql.psi.GraphQLArguments;
 import com.intellij.lang.jsgraphql.psi.GraphQLDirective;
 import com.intellij.lang.jsgraphql.schema.library.GraphQLBundledLibraryTypes;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.project.Project;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.util.PsiTreeUtil;
 
 /**
  * Filters out errors from non-spec Relay Modern argument directives that rely on dynamically named arguments
  * that can't be expressed using SDL as of the June 2018 spec.
  */
+@ExtensionImpl
 public final class GraphQLRelayErrorFilter implements GraphQLErrorFilter {
 
   @Override
-  public boolean isInspectionSuppressed(@NotNull Project project,
-                                        @NotNull String toolId,
-                                        @NotNull PsiElement element) {
+  public boolean isInspectionSuppressed(Project project,
+                                        String toolId,
+                                        PsiElement element) {
     if (!toolId.equals(GraphQLUnresolvedReferenceInspection.SHORT_NAME)) return false;
 
     if (!GraphQLBundledLibraryTypes.RELAY.isEnabled(project)) {

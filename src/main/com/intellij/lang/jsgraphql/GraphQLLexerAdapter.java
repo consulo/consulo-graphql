@@ -7,8 +7,7 @@
  */
 package com.intellij.lang.jsgraphql;
 
-import com.intellij.lexer.FlexAdapter;
-
+import consulo.language.lexer.FlexAdapter;
 
 public class GraphQLLexerAdapter extends FlexAdapter {
   public GraphQLLexerAdapter() {

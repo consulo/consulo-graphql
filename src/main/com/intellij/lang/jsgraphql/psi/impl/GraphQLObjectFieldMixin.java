@@ -7,23 +7,23 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
+import consulo.language.ast.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLObjectField;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider;
 import com.intellij.lang.jsgraphql.schema.GraphQLSchemaUtil;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLInputFieldsContainer;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLInputObjectField;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.psi.util.PsiTreeUtil;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GraphQLObjectFieldMixin extends GraphQLNamedElementImpl implements GraphQLObjectField, GraphQLTypeScopeProvider {
-  public GraphQLObjectFieldMixin(@NotNull ASTNode node) {
+  public GraphQLObjectFieldMixin(ASTNode node) {
     super(node);
   }
 
   @Override
-  public GraphQLType getTypeScope() {
+  public @Nullable GraphQLType getTypeScope() {
     if (getName() != null) {
       // the type scope for an object field the type of the field as defined in the parent type scope
       final GraphQLTypeScopeProvider typeScopeProvider = PsiTreeUtil.getParentOfType(this, GraphQLTypeScopeProvider.class);

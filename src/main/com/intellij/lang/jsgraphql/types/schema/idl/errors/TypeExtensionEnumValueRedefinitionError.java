@@ -22,7 +22,7 @@ import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLMemberRedef
 import com.intellij.lang.jsgraphql.types.Internal;
 import com.intellij.lang.jsgraphql.types.language.EnumValueDefinition;
 import com.intellij.lang.jsgraphql.types.language.TypeDefinition;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static java.lang.String.format;
 

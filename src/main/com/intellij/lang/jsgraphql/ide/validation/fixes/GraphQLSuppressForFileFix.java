@@ -1,36 +1,34 @@
 package com.intellij.lang.jsgraphql.ide.validation.fixes;
 
-import com.intellij.lang.injection.InjectedLanguageManager;
-import com.intellij.lang.jsgraphql.GraphQLBundle;
+import consulo.language.inject.InjectedLanguageManager;
+import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import com.intellij.lang.jsgraphql.psi.GraphQLElementFactory;
 import com.intellij.lang.jsgraphql.psi.GraphQLFile;
 import com.intellij.lang.jsgraphql.psi.GraphQLPsiUtil;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiComment;
-import com.intellij.psi.PsiElement;
-import com.intellij.util.IncorrectOperationException;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.project.Project;
+import consulo.language.psi.PsiComment;
+import consulo.language.psi.PsiElement;
+import consulo.language.util.IncorrectOperationException;
+import org.jspecify.annotations.Nullable;
 import java.util.Collections;
 import java.util.List;
 
 public class GraphQLSuppressForFileFix extends GraphQLSuppressByCommentFix {
 
-  public GraphQLSuppressForFileFix(@NotNull String toolId) {
-    super(toolId, GraphQLFile.class, GraphQLBundle.message("graphql.inspection.suppress.for.file"));
+  public GraphQLSuppressForFileFix(String toolId) {
+    super(toolId, GraphQLFile.class, GraphQLLocalize.graphqlInspectionSuppressForFile());
   }
 
   @Override
-  protected @Nullable List<? extends PsiElement> getCommentsFor(@NotNull PsiElement container) {
+  protected @Nullable List<? extends PsiElement> getCommentsFor(PsiElement container) {
     if (!(container instanceof GraphQLFile)) return Collections.emptyList();
     return GraphQLPsiUtil.getLeadingFileComments(((GraphQLFile)container));
   }
 
   @Override
-  protected void createSuppression(@NotNull Project project,
-                                   @NotNull PsiElement element,
-                                   @NotNull PsiElement container) throws IncorrectOperationException {
+  protected void createSuppression(Project project,
+                                   PsiElement element,
+                                   PsiElement container) throws IncorrectOperationException {
     if (!(container instanceof GraphQLFile)) return;
 
     boolean isInjected = InjectedLanguageManager.getInstance(project).isInjectedFragment(((GraphQLFile)container));

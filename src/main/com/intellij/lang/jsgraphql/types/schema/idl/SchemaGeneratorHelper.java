@@ -75,11 +75,11 @@ import com.intellij.lang.jsgraphql.types.schema.idl.errors.DirectiveNonRepeatabl
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.NotAnInputTypeError;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.NotAnOutputTypeError;
 import com.intellij.lang.jsgraphql.types.util.FpKit;
-import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.util.ObjectUtils;
-import com.intellij.util.containers.ContainerUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.component.ProcessCanceledException;
+import consulo.logging.Logger;
+import consulo.util.lang.ObjectUtil;
+import consulo.util.collection.ContainerUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -173,11 +173,11 @@ public class SchemaGeneratorHelper {
       typeStack.pop();
     }
 
-    boolean stackContainsDirective(@NotNull DirectiveDefinition definition) {
+    boolean stackContainsDirective(DirectiveDefinition definition) {
       return directivesStack.contains(definition.getName());
     }
 
-    void pushDirective(@NotNull DirectiveDefinition definition) {
+    void pushDirective(DirectiveDefinition definition) {
       directivesStack.push(definition.getName());
     }
 
@@ -234,7 +234,7 @@ public class SchemaGeneratorHelper {
       return myErrors;
     }
 
-    public void addError(@NotNull GraphQLError error) {
+    public void addError(GraphQLError error) {
       myErrors.add(error);
     }
   }
@@ -292,7 +292,7 @@ public class SchemaGeneratorHelper {
       }
       return result;
     }
-    catch (CancellationException e) {
+    catch (ProcessCanceledException | CancellationException e) {
       throw e;
     }
     catch (Exception e) {
@@ -387,7 +387,7 @@ public class SchemaGeneratorHelper {
     }
   }
 
-  private @NotNull GraphQLDirective buildAppliedDirective(BuildContext buildCtx,
+  private GraphQLDirective buildAppliedDirective(BuildContext buildCtx,
                                                           Directive directive,
                                                           DirectiveLocation directiveLocation,
                                                           Set<GraphQLDirective> runtimeDirectives,
@@ -403,7 +403,7 @@ public class SchemaGeneratorHelper {
   }
 
   // builds directives from a type and its extensions
-  @NotNull GraphQLDirective buildAppliedDirective(BuildContext buildCtx,
+  GraphQLDirective buildAppliedDirective(BuildContext buildCtx,
                                                   Function<Type<?>, Optional<GraphQLInputType>> inputTypeFactory, Directive directive,
                                                   Set<GraphQLDirective> directiveDefinitions,
                                                   DirectiveLocation directiveLocation,
@@ -435,7 +435,7 @@ public class SchemaGeneratorHelper {
     return builder.build();
   }
 
-  private @NotNull Optional<GraphQLArgument> buildDirectiveArgument(BuildContext buildCtx,
+  private Optional<GraphQLArgument> buildDirectiveArgument(BuildContext buildCtx,
                                                                     Argument arg,
                                                                     GraphQLDirective directiveDefinition) {
     GraphQLArgument directiveDefArgument = directiveDefinition.getArgument(arg.getName());
@@ -458,7 +458,7 @@ public class SchemaGeneratorHelper {
     return Optional.of(builder.build());
   }
 
-  private static @NotNull List<GraphQLArgument> transferMissingArguments(List<GraphQLArgument> arguments,
+  private static List<GraphQLArgument> transferMissingArguments(List<GraphQLArgument> arguments,
                                                                          GraphQLDirective directiveDefinition) {
     Map<String, GraphQLArgument> declaredArgs = FpKit.getByName(arguments, GraphQLArgument::getName, FpKit.mergeFirst());
     List<GraphQLArgument> argumentsOut = new ArrayList<>(arguments);
@@ -479,7 +479,7 @@ public class SchemaGeneratorHelper {
     return argumentsOut;
   }
 
-  @NotNull Optional<GraphQLDirective> buildDirectiveDefinitionFromAst(BuildContext buildCtx,
+  Optional<GraphQLDirective> buildDirectiveDefinitionFromAst(BuildContext buildCtx,
                                                                       DirectiveDefinition directiveDefinition,
                                                                       Function<Type<?>, Optional<GraphQLInputType>> inputTypeFactory) {
     if (buildCtx.stackContainsDirective(directiveDefinition)) {
@@ -508,7 +508,7 @@ public class SchemaGeneratorHelper {
     return Optional.of(builder.build());
   }
 
-  private static @NotNull List<DirectiveLocation> buildLocations(DirectiveDefinition directiveDefinition) {
+  private static List<DirectiveLocation> buildLocations(DirectiveDefinition directiveDefinition) {
     return mapNotNull(directiveDefinition.getDirectiveLocations(),
                       dl -> {
                         try {
@@ -522,7 +522,7 @@ public class SchemaGeneratorHelper {
                       });
   }
 
-  private @NotNull Optional<GraphQLArgument> buildDirectiveArgumentDefinitionFromAst(BuildContext buildCtx,
+  private Optional<GraphQLArgument> buildDirectiveArgumentDefinitionFromAst(BuildContext buildCtx,
                                                                                      InputValueDefinition valueDefinition,
                                                                                      Function<Type<?>, Optional<GraphQLInputType>> inputTypeFactory) {
     GraphQLArgument.Builder builder = GraphQLArgument.newArgument()
@@ -550,11 +550,11 @@ public class SchemaGeneratorHelper {
     return Optional.of(builder.build());
   }
 
-  private Function<Type<?>, Optional<GraphQLInputType>> inputTypeFactory(@NotNull BuildContext buildCtx) {
+  private Function<Type<?>, Optional<GraphQLInputType>> inputTypeFactory(BuildContext buildCtx) {
     return rawType -> buildInputType(buildCtx, rawType);
   }
 
-  @NotNull Optional<GraphQLInputType> buildInputType(BuildContext buildCtx, Type rawType) {
+  Optional<GraphQLInputType> buildInputType(BuildContext buildCtx, Type rawType) {
 
     TypeDefinition typeDefinition = buildCtx.getTypeDefinition(rawType);
     TypeInfo typeInfo = TypeInfo.typeInfo(rawType);
@@ -595,7 +595,7 @@ public class SchemaGeneratorHelper {
     return Optional.ofNullable(typeInfo.decorate(inputType));
   }
 
-  @NotNull GraphQLInputObjectType buildInputObjectType(BuildContext buildCtx, InputObjectTypeDefinition typeDefinition) {
+  GraphQLInputObjectType buildInputObjectType(BuildContext buildCtx, InputObjectTypeDefinition typeDefinition) {
     GraphQLInputObjectType.Builder builder = GraphQLInputObjectType.newInputObject();
     builder.definition(typeDefinition);
     builder.name(typeDefinition.getName());
@@ -629,7 +629,7 @@ public class SchemaGeneratorHelper {
     return builder.build();
   }
 
-  private @NotNull Optional<GraphQLInputObjectField> buildInputField(BuildContext buildCtx, InputValueDefinition fieldDef) {
+  private Optional<GraphQLInputObjectField> buildInputField(BuildContext buildCtx, InputValueDefinition fieldDef) {
     GraphQLInputObjectField.Builder fieldBuilder = GraphQLInputObjectField.newInputObjectField();
     fieldBuilder.definition(fieldDef);
     fieldBuilder.name(fieldDef.getName());
@@ -660,7 +660,7 @@ public class SchemaGeneratorHelper {
     return Optional.of(fieldBuilder.build());
   }
 
-  @NotNull GraphQLEnumType buildEnumType(BuildContext buildCtx, EnumTypeDefinition typeDefinition) {
+  GraphQLEnumType buildEnumType(BuildContext buildCtx, EnumTypeDefinition typeDefinition) {
     GraphQLEnumType.Builder builder = GraphQLEnumType.newEnum();
     builder.definition(typeDefinition);
     builder.name(typeDefinition.getName());
@@ -695,7 +695,7 @@ public class SchemaGeneratorHelper {
     return builder.build();
   }
 
-  private @NotNull GraphQLEnumValueDefinition buildEnumValue(BuildContext buildCtx,
+  private GraphQLEnumValueDefinition buildEnumValue(BuildContext buildCtx,
                                                              EnumTypeDefinition typeDefinition,
                                                              EnumValuesProvider enumValuesProvider,
                                                              EnumValueDefinition evd) {
@@ -729,7 +729,7 @@ public class SchemaGeneratorHelper {
       .build();
   }
 
-  @NotNull GraphQLScalarType buildScalar(BuildContext buildCtx, ScalarTypeDefinition typeDefinition) {
+  GraphQLScalarType buildScalar(BuildContext buildCtx, ScalarTypeDefinition typeDefinition) {
     TypeDefinitionRegistry typeRegistry = buildCtx.getTypeRegistry();
     RuntimeWiring runtimeWiring = buildCtx.getWiring();
     WiringFactory wiringFactory = runtimeWiring.getWiringFactory();
@@ -792,7 +792,7 @@ public class SchemaGeneratorHelper {
     return ((StringValue)value).getValue();
   }
 
-  GraphQLDirective @NotNull [] buildAppliedDirectives(BuildContext buildCtx,
+  GraphQLDirective[] buildAppliedDirectives(BuildContext buildCtx,
                                                       List<Directive> directives,
                                                       List<Directive> extensionDirectives,
                                                       DirectiveLocation directiveLocation,
@@ -846,13 +846,13 @@ public class SchemaGeneratorHelper {
     });
   }
 
-  private @NotNull Optional<GraphQLObjectType> buildOperation(BuildContext buildCtx, OperationTypeDefinition operation) {
+  private Optional<GraphQLObjectType> buildOperation(BuildContext buildCtx, OperationTypeDefinition operation) {
     Type type = operation.getTypeName();
     GraphQLOutputType outputType = buildOutputType(buildCtx, type).orElse(null);
-    return Optional.ofNullable(ObjectUtils.tryCast(outputType, GraphQLObjectType.class));
+    return Optional.ofNullable(ObjectUtil.tryCast(outputType, GraphQLObjectType.class));
   }
 
-  @NotNull GraphQLInterfaceType buildInterfaceType(BuildContext buildCtx, InterfaceTypeDefinition typeDefinition) {
+  GraphQLInterfaceType buildInterfaceType(BuildContext buildCtx, InterfaceTypeDefinition typeDefinition) {
     GraphQLInterfaceType.Builder builder = GraphQLInterfaceType.newInterface();
     builder.definition(typeDefinition);
     builder.name(typeDefinition.getName());
@@ -886,7 +886,7 @@ public class SchemaGeneratorHelper {
     return builder.build();
   }
 
-  @NotNull GraphQLObjectType buildObjectType(BuildContext buildCtx, ObjectTypeDefinition typeDefinition) {
+  GraphQLObjectType buildObjectType(BuildContext buildCtx, ObjectTypeDefinition typeDefinition) {
     GraphQLObjectType.Builder builder = GraphQLObjectType.newObject();
     builder.definition(typeDefinition);
     builder.name(typeDefinition.getName());
@@ -951,7 +951,7 @@ public class SchemaGeneratorHelper {
     });
   }
 
-  @NotNull GraphQLUnionType buildUnionType(BuildContext buildCtx, UnionTypeDefinition typeDefinition) {
+  GraphQLUnionType buildUnionType(BuildContext buildCtx, UnionTypeDefinition typeDefinition) {
     GraphQLUnionType.Builder builder = GraphQLUnionType.newUnionType();
     builder.definition(typeDefinition);
     builder.name(typeDefinition.getName());
@@ -1004,7 +1004,7 @@ public class SchemaGeneratorHelper {
    * @return an output type
    */
   @SuppressWarnings("TypeParameterUnusedInFormals")
-  private @NotNull <T extends GraphQLOutputType> Optional<T> buildOutputType(BuildContext buildCtx, Type rawType) {
+  private <T extends GraphQLOutputType> Optional<T> buildOutputType(BuildContext buildCtx, Type rawType) {
 
     TypeDefinition typeDefinition = buildCtx.getTypeDefinition(rawType);
     TypeInfo typeInfo = TypeInfo.typeInfo(rawType);
@@ -1052,7 +1052,7 @@ public class SchemaGeneratorHelper {
     return Optional.ofNullable(typeInfo.decorate(outputType));
   }
 
-  @NotNull Optional<GraphQLFieldDefinition> buildField(BuildContext buildCtx,
+  Optional<GraphQLFieldDefinition> buildField(BuildContext buildCtx,
                                                        @SuppressWarnings("unused") TypeDefinition parentType,
                                                        FieldDefinition fieldDef) {
     GraphQLFieldDefinition.Builder builder = GraphQLFieldDefinition.newFieldDefinition();
@@ -1081,7 +1081,7 @@ public class SchemaGeneratorHelper {
     return Optional.of(builder.build());
   }
 
-  @NotNull Optional<GraphQLArgument> buildArgument(BuildContext buildCtx, InputValueDefinition valueDefinition) {
+  Optional<GraphQLArgument> buildArgument(BuildContext buildCtx, InputValueDefinition valueDefinition) {
     GraphQLArgument.Builder builder = GraphQLArgument.newArgument();
     builder.definition(valueDefinition);
     builder.name(valueDefinition.getName());
@@ -1130,19 +1130,19 @@ public class SchemaGeneratorHelper {
     else {
       query = buildOperation(buildCtx, queryOperation.get()).orElse(null);
     }
-    schemaBuilder.query(ObjectUtils.tryCast(query, GraphQLObjectType.class));
+    schemaBuilder.query(ObjectUtil.tryCast(query, GraphQLObjectType.class));
 
     Optional<OperationTypeDefinition> mutationOperation = getOperationNamed("mutation", operationTypeDefs);
     if (mutationOperation.isEmpty()) {
       Optional<TypeDefinition> mutationTypeDef = typeRegistry.getType("Mutation");
       if (mutationTypeDef.isPresent()) {
         mutation = buildOutputType(buildCtx, TypeName.newTypeName().name(mutationTypeDef.get().getName()).build()).orElse(null);
-        schemaBuilder.mutation(ObjectUtils.tryCast(mutation, GraphQLObjectType.class));
+        schemaBuilder.mutation(ObjectUtil.tryCast(mutation, GraphQLObjectType.class));
       }
     }
     else {
       mutation = buildOperation(buildCtx, mutationOperation.get()).orElse(null);
-      schemaBuilder.mutation(ObjectUtils.tryCast(mutation, GraphQLObjectType.class));
+      schemaBuilder.mutation(ObjectUtil.tryCast(mutation, GraphQLObjectType.class));
     }
 
     Optional<OperationTypeDefinition> subscriptionOperation = getOperationNamed("subscription", operationTypeDefs);
@@ -1150,12 +1150,12 @@ public class SchemaGeneratorHelper {
       Optional<TypeDefinition> subscriptionTypeDef = typeRegistry.getType("Subscription");
       if (subscriptionTypeDef.isPresent()) {
         subscription = buildOutputType(buildCtx, TypeName.newTypeName().name(subscriptionTypeDef.get().getName()).build()).orElse(null);
-        schemaBuilder.subscription(ObjectUtils.tryCast(subscription, GraphQLObjectType.class));
+        schemaBuilder.subscription(ObjectUtil.tryCast(subscription, GraphQLObjectType.class));
       }
     }
     else {
       subscription = buildOperation(buildCtx, subscriptionOperation.get()).orElse(null);
-      schemaBuilder.subscription(ObjectUtils.tryCast(subscription, GraphQLObjectType.class));
+      schemaBuilder.subscription(ObjectUtil.tryCast(subscription, GraphQLObjectType.class));
     }
   }
 
@@ -1172,28 +1172,28 @@ public class SchemaGeneratorHelper {
     schemaBuilder.extensionDefinitions(typeRegistry.getSchemaExtensionDefinitions());
   }
 
-  @NotNull List<InputObjectTypeExtensionDefinition> inputObjectTypeExtensions(InputObjectTypeDefinition typeDefinition,
+  List<InputObjectTypeExtensionDefinition> inputObjectTypeExtensions(InputObjectTypeDefinition typeDefinition,
                                                                               BuildContext buildCtx) {
     return buildCtx.getTypeRegistry().inputObjectTypeExtensions().getOrDefault(typeDefinition.getName(), emptyList());
   }
 
-  @NotNull List<EnumTypeExtensionDefinition> enumTypeExtensions(EnumTypeDefinition typeDefinition, BuildContext buildCtx) {
+  List<EnumTypeExtensionDefinition> enumTypeExtensions(EnumTypeDefinition typeDefinition, BuildContext buildCtx) {
     return buildCtx.getTypeRegistry().enumTypeExtensions().getOrDefault(typeDefinition.getName(), emptyList());
   }
 
-  @NotNull List<ScalarTypeExtensionDefinition> scalarTypeExtensions(ScalarTypeDefinition typeDefinition, BuildContext buildCtx) {
+  List<ScalarTypeExtensionDefinition> scalarTypeExtensions(ScalarTypeDefinition typeDefinition, BuildContext buildCtx) {
     return buildCtx.getTypeRegistry().scalarTypeExtensions().getOrDefault(typeDefinition.getName(), emptyList());
   }
 
-  @NotNull List<InterfaceTypeExtensionDefinition> interfaceTypeExtensions(InterfaceTypeDefinition typeDefinition, BuildContext buildCtx) {
+  List<InterfaceTypeExtensionDefinition> interfaceTypeExtensions(InterfaceTypeDefinition typeDefinition, BuildContext buildCtx) {
     return buildCtx.getTypeRegistry().interfaceTypeExtensions().getOrDefault(typeDefinition.getName(), emptyList());
   }
 
-  @NotNull List<ObjectTypeExtensionDefinition> objectTypeExtensions(ObjectTypeDefinition typeDefinition, BuildContext buildCtx) {
+  List<ObjectTypeExtensionDefinition> objectTypeExtensions(ObjectTypeDefinition typeDefinition, BuildContext buildCtx) {
     return buildCtx.getTypeRegistry().objectTypeExtensions().getOrDefault(typeDefinition.getName(), emptyList());
   }
 
-  @NotNull List<UnionTypeExtensionDefinition> unionTypeExtensions(UnionTypeDefinition typeDefinition, BuildContext buildCtx) {
+  List<UnionTypeExtensionDefinition> unionTypeExtensions(UnionTypeDefinition typeDefinition, BuildContext buildCtx) {
     return buildCtx.getTypeRegistry().unionTypeExtensions().getOrDefault(typeDefinition.getName(), emptyList());
   }
 
@@ -1299,12 +1299,12 @@ public class SchemaGeneratorHelper {
     }
   }
 
-  private static @NotNull Optional<OperationTypeDefinition> getOperationNamed(String name,
+  private static Optional<OperationTypeDefinition> getOperationNamed(String name,
                                                                               Map<String, OperationTypeDefinition> operationTypeDefs) {
     return Optional.ofNullable(operationTypeDefs.get(name));
   }
 
-  private static @NotNull List<Directive> directivesOf(List<? extends TypeDefinition> typeDefinitions) {
+  private static List<Directive> directivesOf(List<? extends TypeDefinition> typeDefinitions) {
     //noinspection RedundantTypeArguments
     Stream<Directive> stream = typeDefinitions.stream()
       .map(TypeDefinition::getDirectives).filter(Objects::nonNull)

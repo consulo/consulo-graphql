@@ -10,21 +10,19 @@ package com.intellij.lang.jsgraphql.ide.indexing;
 import com.intellij.lang.jsgraphql.GraphQLFileType;
 import com.intellij.lang.jsgraphql.ide.injection.GraphQLInjectedLanguage;
 import com.intellij.lang.jsgraphql.ide.search.GraphQLFileTypesProvider;
-import com.intellij.openapi.util.Ref;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiLanguageInjectionHost;
-import com.intellij.psi.PsiRecursiveElementVisitor;
-import com.intellij.psi.text.BlockSupport;
-import com.intellij.psi.xml.XmlFile;
-import com.intellij.util.indexing.DataIndexer;
-import com.intellij.util.indexing.FileBasedIndex;
-import com.intellij.util.indexing.FileContent;
-import com.intellij.util.indexing.ID;
-import com.intellij.util.indexing.ScalarIndexExtension;
-import com.intellij.util.io.EnumeratorStringDescriptor;
-import com.intellij.util.io.KeyDescriptor;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.index.io.DataIndexer;
+import consulo.index.io.EnumeratorStringDescriptor;
+import consulo.index.io.ID;
+import consulo.index.io.KeyDescriptor;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiLanguageInjectionHost;
+import consulo.language.psi.PsiRecursiveElementVisitor;
+import consulo.language.psi.stub.FileBasedIndex;
+import consulo.language.psi.stub.FileContent;
+import consulo.language.psi.stub.ScalarIndexExtension;
+import consulo.util.lang.ref.Ref;
 
 import java.util.Collections;
 import java.util.Map;
@@ -32,6 +30,7 @@ import java.util.Map;
 /**
  * Indexes files which contain GraphQL Injection to enable discovery of type definitions written using injected Schema IDL.
  */
+@ExtensionImpl
 public final class GraphQLInjectionIndex extends ScalarIndexExtension<String> {
 
   public static final ID<String, Void> NAME = ID.create(GraphQLInjectionIndex.class.getName());
@@ -42,14 +41,11 @@ public final class GraphQLInjectionIndex extends ScalarIndexExtension<String> {
 
   private final DataIndexer<String, Void, FileContent> myDataIndexer = inputData -> {
     PsiFile psiFile = inputData.getPsiFile();
-    if (psiFile instanceof XmlFile && BlockSupport.isTooDeep(psiFile)) {
-      return Collections.emptyMap();
-    }
 
     final Ref<Boolean> isInjected = new Ref<>(Boolean.FALSE);
     psiFile.accept(new PsiRecursiveElementVisitor() {
       @Override
-      public void visitElement(@NotNull PsiElement element) {
+      public void visitElement(PsiElement element) {
         if (element instanceof PsiLanguageInjectionHost) {
           GraphQLInjectedLanguage injectedLanguage = GraphQLInjectedLanguage.forElement(element);
           if (injectedLanguage != null && injectedLanguage.isLanguageInjectionTarget(element)) {
@@ -66,24 +62,24 @@ public final class GraphQLInjectionIndex extends ScalarIndexExtension<String> {
   };
 
   @Override
-  public @NotNull ID<String, Void> getName() {
+  public ID<String, Void> getName() {
     return NAME;
   }
 
   @Override
-  public @NotNull DataIndexer<String, Void, FileContent> getIndexer() {
+  public DataIndexer<String, Void, FileContent> getIndexer() {
     return myDataIndexer;
   }
 
   @Override
-  public @NotNull KeyDescriptor<String> getKeyDescriptor() {
+  public KeyDescriptor<String> getKeyDescriptor() {
     return EnumeratorStringDescriptor.INSTANCE;
   }
 
   @Override
-  public @NotNull FileBasedIndex.InputFilter getInputFilter() {
-    return file -> file.getFileType() != GraphQLFileType.INSTANCE &&
-                   GraphQLFileTypesProvider.getService().isAcceptedFile(file);
+  public FileBasedIndex.InputFilter getInputFilter() {
+    return (project, file) -> file.getFileType() != GraphQLFileType.INSTANCE &&
+                              GraphQLFileTypesProvider.getService().isAcceptedFile(file);
   }
 
   @Override

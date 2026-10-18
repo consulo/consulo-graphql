@@ -8,26 +8,25 @@
 package com.intellij.lang.jsgraphql.ide.formatter;
 
 import com.google.common.collect.Sets;
-import com.intellij.formatting.Alignment;
-import com.intellij.formatting.Block;
-import com.intellij.formatting.Indent;
-import com.intellij.formatting.Spacing;
-import com.intellij.formatting.Wrap;
-import com.intellij.lang.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLElementTypes;
-import com.intellij.psi.TokenType;
-import com.intellij.psi.formatter.common.AbstractBlock;
-import com.intellij.psi.tree.IElementType;
-import com.intellij.util.containers.ContainerUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.language.ast.ASTNode;
+import consulo.language.ast.IElementType;
+import consulo.language.ast.TokenType;
+import consulo.language.codeStyle.AbstractBlock;
+import consulo.language.codeStyle.Alignment;
+import consulo.language.codeStyle.Block;
+import consulo.language.codeStyle.Indent;
+import consulo.language.codeStyle.Spacing;
+import consulo.language.codeStyle.Wrap;
+import consulo.util.collection.ContainerUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
 
 public class GraphQLBlock extends AbstractBlock {
 
-  private List<Block> blocks = null;
+  private @Nullable List<Block> blocks = null;
 
   public static final Set<IElementType> INDENT_PARENTS = Sets.newHashSet(
     GraphQLElementTypes.SELECTION_SET,
@@ -53,7 +52,7 @@ public class GraphQLBlock extends AbstractBlock {
     GraphQLElementTypes.PAREN_R
   );
 
-  public GraphQLBlock(@NotNull ASTNode node, @Nullable Wrap wrap, @Nullable Alignment alignment) {
+  public GraphQLBlock(ASTNode node, @Nullable Wrap wrap, @Nullable Alignment alignment) {
     super(node, wrap, alignment);
   }
 
@@ -104,7 +103,7 @@ public class GraphQLBlock extends AbstractBlock {
   }
 
   @Override
-  public @Nullable Spacing getSpacing(@Nullable Block child1, @NotNull Block child2) {
+  public @Nullable Spacing getSpacing(@Nullable Block child1, Block child2) {
     return null;
   }
 

@@ -7,7 +7,7 @@
  */
 package com.intellij.lang.jsgraphql.psi;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * PSI Element which can have a description, e.g. types and fields in a schema

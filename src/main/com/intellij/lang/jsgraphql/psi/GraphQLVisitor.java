@@ -1,16 +1,15 @@
 package com.intellij.lang.jsgraphql.psi;
 
-import com.intellij.psi.PsiElement;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.psi.PsiElement;
 
 public class GraphQLVisitor extends GraphQLVisitorBase {
 
-  public void visitGraphQLFile(@NotNull GraphQLFile file) {
+  public void visitGraphQLFile(GraphQLFile file) {
     visitFile(file);
   }
 
   @Override
-  public void visitElement(@NotNull GraphQLElement o) {
+  public void visitElement(GraphQLElement o) {
     visitElement(((PsiElement)o));
   }
 }

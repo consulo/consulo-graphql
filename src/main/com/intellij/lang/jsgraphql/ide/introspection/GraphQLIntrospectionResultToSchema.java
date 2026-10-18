@@ -27,14 +27,12 @@ import com.intellij.lang.jsgraphql.types.language.TypeDefinition;
 import com.intellij.lang.jsgraphql.types.language.TypeName;
 import com.intellij.lang.jsgraphql.types.language.UnionTypeDefinition;
 import com.intellij.lang.jsgraphql.types.language.Value;
-import com.intellij.openapi.application.ReadAction;
-import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.openapi.progress.ProcessCanceledException;
-import com.intellij.openapi.project.Project;
-import com.intellij.util.containers.ContainerUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.application.ReadAction;
+import consulo.logging.Logger;
+import consulo.component.ProcessCanceledException;
+import consulo.project.Project;
+import consulo.util.collection.ContainerUtil;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -52,7 +50,7 @@ public class GraphQLIntrospectionResultToSchema {
 
   private final Project myProject;
 
-  public GraphQLIntrospectionResultToSchema(@NotNull Project project) {
+  public GraphQLIntrospectionResultToSchema(Project project) {
     myProject = project;
   }
 
@@ -63,7 +61,7 @@ public class GraphQLIntrospectionResultToSchema {
    * @return a IDL Document of the schema
    */
   @SuppressWarnings("unchecked")
-  public Document createSchemaDefinition(@NotNull Map<String, Object> introspectionResult) {
+  public Document createSchemaDefinition(Map<String, Object> introspectionResult) {
     assertTrue(introspectionResult.get("__schema") != null, () -> "__schema expected");
     Map<String, Object> schema = (Map<String, Object>)introspectionResult.get("__schema");
 
@@ -123,7 +121,7 @@ public class GraphQLIntrospectionResultToSchema {
     return document.build();
   }
 
-  private @NotNull TypeDefinition<?> createTypeDefinition(@NotNull Map<String, Object> type) {
+  private TypeDefinition<?> createTypeDefinition(Map<String, Object> type) {
     String kind = assertNotNull((String)type.get("kind"),
                                 () -> String.format("null object kind: %s", type));
 
@@ -138,8 +136,8 @@ public class GraphQLIntrospectionResultToSchema {
     };
   }
 
-  private @NotNull List<FieldDefinition> createFields(@Nullable List<Map<String, Object>> fields) {
-    if (fields == null) return ContainerUtil.emptyList();
+  private List<FieldDefinition> createFields(@Nullable List<Map<String, Object>> fields) {
+    if (fields == null) return Collections.emptyList();
 
     List<FieldDefinition> result = new ArrayList<>();
     for (Map<String, Object> field : fields) {
@@ -160,8 +158,8 @@ public class GraphQLIntrospectionResultToSchema {
   }
 
   @SuppressWarnings("unchecked")
-  private @NotNull List<InputValueDefinition> createInputValueDefinitions(@Nullable List<Map<String, Object>> inputValues) {
-    if (inputValues == null) return ContainerUtil.emptyList();
+  private List<InputValueDefinition> createInputValueDefinitions(@Nullable List<Map<String, Object>> inputValues) {
+    if (inputValues == null) return Collections.emptyList();
 
     List<InputValueDefinition> result = new ArrayList<>();
     for (Map<String, Object> inputValue : inputValues) {
@@ -182,7 +180,7 @@ public class GraphQLIntrospectionResultToSchema {
     return result;
   }
 
-  private @NotNull DirectiveDefinition createDirectiveDefinition(@NotNull Map<String, Object> definition) {
+  private DirectiveDefinition createDirectiveDefinition(Map<String, Object> definition) {
     List<Map<String, Object>> args = (List<Map<String, Object>>)definition.get("args");
     List<InputValueDefinition> inputValueDefinitions = createInputValueDefinitions(args);
 
@@ -196,8 +194,7 @@ public class GraphQLIntrospectionResultToSchema {
   }
 
   @SuppressWarnings("unchecked")
-  @NotNull
-  InterfaceTypeDefinition createInterface(@NotNull Map<String, Object> input) {
+  InterfaceTypeDefinition createInterface(Map<String, Object> input) {
     assertTrue(Objects.equals(input.get("kind"), "INTERFACE"), () -> "wrong input");
 
     final List<Map<String, Object>> fields = (List<Map<String, Object>>)input.get("fields");
@@ -210,8 +207,7 @@ public class GraphQLIntrospectionResultToSchema {
   }
 
   @SuppressWarnings("unchecked")
-  @NotNull
-  InputObjectTypeDefinition createInputObject(@NotNull Map<String, Object> input) {
+  InputObjectTypeDefinition createInputObject(Map<String, Object> input) {
     assertTrue(Objects.equals(input.get("kind"), "INPUT_OBJECT"), () -> "wrong input");
     final List<Map<String, Object>> fields = (List<Map<String, Object>>)input.get("inputFields");
 
@@ -223,8 +219,7 @@ public class GraphQLIntrospectionResultToSchema {
   }
 
   @SuppressWarnings("unchecked")
-  @NotNull
-  ObjectTypeDefinition createObject(@NotNull Map<String, Object> input) {
+  ObjectTypeDefinition createObject(Map<String, Object> input) {
     assertTrue(Objects.equals(input.get("kind"), "OBJECT"), () -> "wrong input");
 
     ObjectTypeDefinition.Builder builder = ObjectTypeDefinition.newObjectTypeDefinition()
@@ -242,9 +237,9 @@ public class GraphQLIntrospectionResultToSchema {
     return builder.build();
   }
 
-  private @Nullable Value<?> valueFromAst(@NotNull String literal) {
+  private @Nullable Value<?> valueFromAst(String literal) {
     try {
-      Document doc = ReadAction.computeBlocking(() -> {
+      Document doc = ReadAction.compute(() -> {
         String text = "input X { x: String = " + literal + "}";
         GraphQLFile file = GraphQLElementFactory.createFile(myProject, text);
         return file.getDocument();
@@ -263,7 +258,7 @@ public class GraphQLIntrospectionResultToSchema {
     return null;
   }
 
-  private static @NotNull TypeDefinition<?> createScalar(@NotNull Map<String, Object> input) {
+  private static TypeDefinition<?> createScalar(Map<String, Object> input) {
     String name = (String)input.get("name");
     String specifiedByURL = (String)input.get("specifiedByURL");
     return ScalarTypeDefinition.newScalarTypeDefinition()
@@ -274,7 +269,7 @@ public class GraphQLIntrospectionResultToSchema {
   }
 
   @SuppressWarnings("unchecked")
-  static @NotNull UnionTypeDefinition createUnion(@NotNull Map<String, Object> input) {
+  static UnionTypeDefinition createUnion(Map<String, Object> input) {
     assertTrue(Objects.equals(input.get("kind"), "UNION"), () -> "wrong input");
 
     final List<Map<String, Object>> possibleTypes = (List<Map<String, Object>>)input.get("possibleTypes");
@@ -295,7 +290,7 @@ public class GraphQLIntrospectionResultToSchema {
   }
 
   @SuppressWarnings("unchecked")
-  static @NotNull EnumTypeDefinition createEnum(@NotNull Map<String, Object> input) {
+  static EnumTypeDefinition createEnum(Map<String, Object> input) {
     assertTrue(Objects.equals(input.get("kind"), "ENUM"), () -> "wrong input");
 
     final List<Map<String, Object>> enumValues = (List<Map<String, Object>>)input.get("enumValues");
@@ -321,7 +316,7 @@ public class GraphQLIntrospectionResultToSchema {
       .build();
   }
 
-  private static @NotNull List<Directive> createDeprecatedDirective(@NotNull Map<String, Object> field) {
+  private static List<Directive> createDeprecatedDirective(Map<String, Object> field) {
     if (field.get("isDeprecated") == Boolean.TRUE) {
       String reason = (String)field.get("deprecationReason");
       if (reason == null) {
@@ -356,7 +351,7 @@ public class GraphQLIntrospectionResultToSchema {
     }
   }
 
-  private static boolean isRepeatable(@NotNull Map<String, Object> definition) {
+  private static boolean isRepeatable(Map<String, Object> definition) {
     Object isRepeatable = definition.get("isRepeatable");
     return isRepeatable instanceof Boolean && (boolean)isRepeatable;
   }
@@ -378,7 +373,7 @@ public class GraphQLIntrospectionResultToSchema {
     return null;
   }
 
-  private static @NotNull List<DirectiveLocation> createDirectiveLocations(@NotNull List<String> locations) {
+  private static List<DirectiveLocation> createDirectiveLocations(List<String> locations) {
     return ContainerUtil.mapNotNull(
       locations,
       location -> location != null ? DirectiveLocation.newDirectiveLocation().name(location).build() : null);

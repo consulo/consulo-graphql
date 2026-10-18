@@ -1,0 +1,17 @@
+<consulo-plugin url="https://github.com/consulo/consulo-graphql">
+    <id>consulo.graphql</id>
+    <name>GraphQL</name>
+    <vendor>JetBrains</vendor>
+    <version>SNAPSHOT</version>
+    <category>Languages</category>
+    <description><![CDATA[
+      GraphQL language support: schema-aware completion, validation, find usages, documentation,
+      <code>graphql-config</code> projects, schema introspection and query execution.
+    ]]></description>
+
+    <depends>consulo.json</depends>
+
+    <tags>
+        <tag>custom.language</tag>
+    </tags>
+</consulo-plugin>

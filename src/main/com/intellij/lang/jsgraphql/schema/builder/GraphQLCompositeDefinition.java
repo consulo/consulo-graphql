@@ -2,10 +2,8 @@ package com.intellij.lang.jsgraphql.schema.builder;
 
 import com.intellij.lang.jsgraphql.schema.GraphQLPsiDocumentBuilder;
 import com.intellij.lang.jsgraphql.types.language.SDLDefinition;
-import com.intellij.util.SmartList;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.util.collection.SmartList;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 public abstract class GraphQLCompositeDefinition<T extends SDLDefinition<T>> {
@@ -27,7 +25,7 @@ public abstract class GraphQLCompositeDefinition<T extends SDLDefinition<T>> {
     }
   }
 
-  public @NotNull List<T> getSourceDefinitions() {
+  public List<T> getSourceDefinitions() {
     return !myDefinitions.isEmpty() ? myDefinitions : myLibraryDefinitions;
   }
 
@@ -50,5 +48,5 @@ public abstract class GraphQLCompositeDefinition<T extends SDLDefinition<T>> {
   /**
    * Called only when at least one type definition is added.
    */
-  protected abstract @NotNull T mergeDefinitions(@NotNull List<T> sourceDefinitions);
+  protected abstract T mergeDefinitions(List<T> sourceDefinitions);
 }

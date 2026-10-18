@@ -7,8 +7,6 @@
  */
 package com.intellij.lang.jsgraphql.psi;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.List;
 
 /**
@@ -16,6 +14,5 @@ import java.util.List;
  */
 public interface GraphQLDirectivesAware extends GraphQLElement {
 
-  @NotNull
   List<GraphQLDirective> getDirectives();
 }

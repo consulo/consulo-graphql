@@ -1,13 +1,12 @@
 package com.intellij.lang.jsgraphql.ide.validation;
 
-import com.intellij.lang.annotation.ProblemGroup;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.language.editor.annotation.ProblemGroup;
+import org.jspecify.annotations.Nullable;
 
 public class GraphQLProblemGroup implements ProblemGroup {
   private final String myName;
 
-  public GraphQLProblemGroup(@NotNull String name) {
+  public GraphQLProblemGroup(String name) {
     myName = name;
   }
 

@@ -7,26 +7,25 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
 import com.intellij.lang.jsgraphql.ide.resolve.GraphQLCachingReference;
 import com.intellij.lang.jsgraphql.ide.resolve.GraphQLReferenceService;
 import com.intellij.lang.jsgraphql.psi.GraphQLFieldDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLIdentifier;
 import com.intellij.lang.jsgraphql.psi.GraphQLReferenceElement;
-import com.intellij.openapi.util.Key;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiReference;
-import com.intellij.psi.util.CachedValue;
-import com.intellij.psi.util.CachedValueProvider;
-import com.intellij.psi.util.CachedValuesManager;
-import com.intellij.psi.util.PsiModificationTracker;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.application.util.CachedValue;
+import consulo.application.util.CachedValueProvider;
+import consulo.language.ast.ASTNode;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiModificationTracker;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.util.LanguageCachedValueUtil;
+import consulo.util.dataholder.Key;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GraphQLReferenceMixin extends GraphQLNamedElementImpl implements GraphQLReferenceElement {
   private static final Key<CachedValue<PsiReference>> REFERENCE_KEY = Key.create("graphql.reference");
 
-  public GraphQLReferenceMixin(@NotNull ASTNode node) {
+  public GraphQLReferenceMixin(ASTNode node) {
     super(node);
   }
 
@@ -46,7 +45,7 @@ public abstract class GraphQLReferenceMixin extends GraphQLNamedElementImpl impl
 
   @Override
   public PsiReference getReference() {
-    return CachedValuesManager.getCachedValue(this, REFERENCE_KEY, () -> CachedValueProvider.Result.create(
+    return LanguageCachedValueUtil.getCachedValue(this, REFERENCE_KEY, () -> CachedValueProvider.Result.create(
       new GraphQLCachingReference(this, GraphQLReferenceService.getService(getProject())::resolveReference),
       PsiModificationTracker.MODIFICATION_COUNT
     ));

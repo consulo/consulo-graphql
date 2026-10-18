@@ -21,12 +21,11 @@ import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLIllegalName
 import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLInspection;
 import com.intellij.lang.jsgraphql.types.Internal;
 import com.intellij.lang.jsgraphql.types.language.NamedNode;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 @Internal
 public class IllegalNameError extends BaseError {
-  public IllegalNameError(@NotNull NamedNode namedNode) {
+  public IllegalNameError(NamedNode namedNode) {
     super(namedNode, String.format("'%s' must not begin with '__', which is reserved by GraphQL introspection.", namedNode.getName()));
   }
 

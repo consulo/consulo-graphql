@@ -7,8 +7,6 @@
  */
 package com.intellij.lang.jsgraphql.ide.search;
 
-
-import com.intellij.lang.injection.InjectedLanguageManager;
 import com.intellij.lang.jsgraphql.ide.indexing.GraphQLFragmentNameIndex;
 import com.intellij.lang.jsgraphql.ide.indexing.GraphQLIdentifierIndex;
 import com.intellij.lang.jsgraphql.ide.indexing.GraphQLInjectionIndex;
@@ -16,25 +14,29 @@ import com.intellij.lang.jsgraphql.ide.injection.GraphQLInjectedLanguage;
 import com.intellij.lang.jsgraphql.ide.resolve.GraphQLScopeProvider;
 import com.intellij.lang.jsgraphql.psi.GraphQLFile;
 import com.intellij.lang.jsgraphql.psi.GraphQLFragmentDefinition;
-import com.intellij.openapi.Disposable;
-import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.openapi.progress.ProgressManager;
-import com.intellij.openapi.project.DumbService;
-import com.intellij.openapi.project.IndexNotReadyException;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiLanguageInjectionHost;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.PsiNamedElement;
-import com.intellij.psi.search.GlobalSearchScope;
-import com.intellij.psi.util.CachedValueProvider;
-import com.intellij.psi.util.CachedValuesManager;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.util.Processor;
-import com.intellij.util.containers.MultiMap;
-import com.intellij.util.indexing.FileBasedIndex;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ComponentScope;
+import consulo.annotation.component.ServiceAPI;
+import consulo.annotation.component.ServiceImpl;
+import consulo.application.dumb.IndexNotReadyException;
+import consulo.application.progress.ProgressManager;
+import consulo.application.util.CachedValueProvider;
+import consulo.disposer.Disposable;
+import consulo.language.inject.InjectedLanguageManager;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiLanguageInjectionHost;
+import consulo.language.psi.PsiManager;
+import consulo.language.psi.PsiNamedElement;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.language.psi.stub.FileBasedIndex;
+import consulo.language.psi.util.LanguageCachedValueUtil;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.logging.Logger;
+import consulo.project.DumbService;
+import consulo.project.Project;
+import consulo.util.collection.MultiMap;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -42,10 +44,14 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Enables cross-file searches for PSI references
  */
+@ServiceAPI(ComponentScope.PROJECT)
+@ServiceImpl
+@Singleton
 public class GraphQLPsiSearchHelper implements Disposable {
 
   private static final Logger LOG = Logger.getInstance(GraphQLPsiSearchHelper.class);
@@ -53,11 +59,12 @@ public class GraphQLPsiSearchHelper implements Disposable {
   private final Project myProject;
   private final PsiManager myPsiManager;
 
-  public static GraphQLPsiSearchHelper getInstance(@NotNull Project project) {
-    return project.getService(GraphQLPsiSearchHelper.class);
+  public static GraphQLPsiSearchHelper getInstance(Project project) {
+    return project.getInstance(GraphQLPsiSearchHelper.class);
   }
 
-  public GraphQLPsiSearchHelper(@NotNull Project project) {
+  @Inject
+  public GraphQLPsiSearchHelper(Project project) {
     myProject = project;
     myPsiManager = PsiManager.getInstance(myProject);
   }
@@ -68,7 +75,7 @@ public class GraphQLPsiSearchHelper implements Disposable {
    * @param context the starting point for finding known fragment definitions
    * @return a list of known fragment definitions, or an empty list if the index is not yet ready
    */
-  public @NotNull List<GraphQLFragmentDefinition> findFragmentDefinitions(@NotNull PsiElement context) {
+  public List<GraphQLFragmentDefinition> findFragmentDefinitions(PsiElement context) {
     if (DumbService.isDumb(context.getProject())) return Collections.emptyList();
 
     try {
@@ -96,8 +103,8 @@ public class GraphQLPsiSearchHelper implements Disposable {
     return Collections.emptyList();
   }
 
-  private static @NotNull Collection<GraphQLFragmentDefinition> collectFragmentDefinitions(@NotNull PsiFile file) {
-    return CachedValuesManager.getCachedValue(file, () -> {
+  private static Collection<GraphQLFragmentDefinition> collectFragmentDefinitions(PsiFile file) {
+    return LanguageCachedValueUtil.getCachedValue(file, () -> {
       List<GraphQLFragmentDefinition> fragmentDefinitions = collectGraphQLFilesIncludingInjections(file).stream()
         .flatMap(graphQLFile -> graphQLFile.getDefinitions().stream())
         .filter(GraphQLFragmentDefinition.class::isInstance)
@@ -107,7 +114,7 @@ public class GraphQLPsiSearchHelper implements Disposable {
     });
   }
 
-  private static @NotNull Collection<GraphQLFile> collectGraphQLFilesIncludingInjections(@NotNull PsiFile file) {
+  private static Collection<GraphQLFile> collectGraphQLFilesIncludingInjections(PsiFile file) {
     if (file instanceof GraphQLFile graphQLFile) {
       return Collections.singletonList(graphQLFile);
     }
@@ -127,8 +134,8 @@ public class GraphQLPsiSearchHelper implements Disposable {
     }
   }
 
-  private static @NotNull Collection<PsiLanguageInjectionHost> findLanguageInjectionHosts(@NotNull PsiFile file) {
-    return CachedValuesManager.getCachedValue(file, () -> {
+  private static Collection<PsiLanguageInjectionHost> findLanguageInjectionHosts(PsiFile file) {
+    return LanguageCachedValueUtil.getCachedValue(file, () -> {
       List<PsiLanguageInjectionHost> injectionHosts =
         PsiTreeUtil.collectElementsOfType(file, PsiLanguageInjectionHost.class).stream()
           .filter(element -> {
@@ -140,9 +147,9 @@ public class GraphQLPsiSearchHelper implements Disposable {
     });
   }
 
-  public void processNamedElements(@NotNull PsiElement context,
-                                   @NotNull String name,
-                                   @NotNull Processor<? super PsiNamedElement> processor) {
+  public void processNamedElements(PsiElement context,
+                                   String name,
+                                   Predicate<? super PsiNamedElement> processor) {
     GlobalSearchScope scope = GraphQLScopeProvider.getInstance(context.getProject()).getResolveScope(context);
     processNamedElements(context.getProject(), name, scope, processor);
   }
@@ -150,10 +157,10 @@ public class GraphQLPsiSearchHelper implements Disposable {
   /**
    * Processes all named elements that match the specified name, e.g. the declaration of a type name
    */
-  public void processNamedElements(@NotNull Project project,
-                                   @NotNull String name,
-                                   @NotNull GlobalSearchScope scope,
-                                   @NotNull Processor<? super PsiNamedElement> processor) {
+  public void processNamedElements(Project project,
+                                   String name,
+                                   GlobalSearchScope scope,
+                                   Predicate<? super PsiNamedElement> processor) {
     if (DumbService.isDumb(project)) return;
 
     try {
@@ -163,7 +170,7 @@ public class GraphQLPsiSearchHelper implements Disposable {
           for (GraphQLFile graphQLFile : collectGraphQLFilesIncludingInjections(psiFile)) {
             MultiMap<String, PsiNamedElement> namedElements = graphQLFile.getNamedElements();
             for (PsiNamedElement namedElement : namedElements.get(name)) {
-              if (!processor.process(namedElement)) return false;
+              if (!processor.test(namedElement)) return false;
             }
           }
         }
@@ -181,9 +188,9 @@ public class GraphQLPsiSearchHelper implements Disposable {
    * @param scope     the search scope to use for limiting the schema definitions
    * @param processor a processor that will be invoked for each injected GraphQL file
    */
-  public void processInjectedGraphQLFiles(@NotNull Project project,
-                                          @NotNull GlobalSearchScope scope,
-                                          @NotNull Processor<? super GraphQLFile> processor) {
+  public void processInjectedGraphQLFiles(Project project,
+                                          GlobalSearchScope scope,
+                                          Predicate<? super GraphQLFile> processor) {
     if (DumbService.isDumb(project)) return;
 
     try {
@@ -196,7 +203,7 @@ public class GraphQLPsiSearchHelper implements Disposable {
           PsiFile psiFile = psiManager.findFile(virtualFile);
           if (psiFile != null && !(psiFile instanceof GraphQLFile)) {
             for (GraphQLFile graphQLFile : collectGraphQLFilesIncludingInjections(psiFile)) {
-              if (!processor.process(graphQLFile)) return false;
+              if (!processor.test(graphQLFile)) return false;
             }
           }
           return true;

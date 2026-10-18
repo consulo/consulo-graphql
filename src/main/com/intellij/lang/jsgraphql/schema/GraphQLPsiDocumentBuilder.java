@@ -127,11 +127,9 @@ import com.intellij.lang.jsgraphql.types.language.UnionTypeExtensionDefinition;
 import com.intellij.lang.jsgraphql.types.language.Value;
 import com.intellij.lang.jsgraphql.types.language.VariableDefinition;
 import com.intellij.lang.jsgraphql.types.language.VariableReference;
-import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.openapi.util.text.StringUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.logging.Logger;
+import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -153,11 +151,11 @@ public final class GraphQLPsiDocumentBuilder {
   private final GraphQLFile myFile;
   private final boolean myIsInLibrary;
 
-  public static boolean isInLibrary(@NotNull Node<?> node) {
+  public static boolean isInLibrary(Node<?> node) {
     return node.getAdditionalData().containsKey(IS_IN_LIBRARY_KEY);
   }
 
-  public static int getTypeDefinitionsCount(@NotNull Document document) {
+  public static int getTypeDefinitionsCount(Document document) {
     String countAsString = document.getAdditionalData().get(TYPE_DEFINITIONS_COUNT);
     if (countAsString == null) {
       return document.getDefinitionsOfType(SDLDefinition.class).size();
@@ -172,12 +170,12 @@ public final class GraphQLPsiDocumentBuilder {
     }
   }
 
-  public GraphQLPsiDocumentBuilder(@NotNull GraphQLFile file) {
+  public GraphQLPsiDocumentBuilder(GraphQLFile file) {
     myFile = file;
     myIsInLibrary = GraphQLLibraryManager.getInstance(file.getProject()).isLibraryRoot(file.getVirtualFile());
   }
 
-  public @NotNull Document createDocument() {
+  public Document createDocument() {
     Document.Builder document = Document.newDocument();
     addCommonData(document, myFile);
 
@@ -199,7 +197,7 @@ public final class GraphQLPsiDocumentBuilder {
     return document.build();
   }
 
-  public @Nullable Definition createDefinition(@NotNull GraphQLDefinition definition) {
+  public @Nullable Definition createDefinition(GraphQLDefinition definition) {
     if (definition instanceof GraphQLOperationDefinition) {
       return createOperationDefinition(((GraphQLOperationDefinition)definition));
     }
@@ -220,7 +218,7 @@ public final class GraphQLPsiDocumentBuilder {
     }
   }
 
-  private @NotNull OperationDefinition createOperationDefinition(@NotNull GraphQLOperationDefinition definition) {
+  private OperationDefinition createOperationDefinition(GraphQLOperationDefinition definition) {
     OperationDefinition.Builder operationDefinition = OperationDefinition.newOperationDefinition();
     addCommonData(operationDefinition, definition);
     if (definition instanceof GraphQLSelectionSetOperationDefinition selectionSetOperation) {
@@ -242,7 +240,7 @@ public final class GraphQLPsiDocumentBuilder {
     return operationDefinition.build();
   }
 
-  private static @NotNull OperationDefinition.Operation parseOperation(@NotNull GraphQLTypedOperationDefinition operation) {
+  private static OperationDefinition.Operation parseOperation(GraphQLTypedOperationDefinition operation) {
     return switch (operation.getOperationType().getText()) {
       case "query" -> OperationDefinition.Operation.QUERY;
       case "mutation" -> OperationDefinition.Operation.MUTATION;
@@ -251,21 +249,21 @@ public final class GraphQLPsiDocumentBuilder {
     };
   }
 
-  private @Nullable FragmentSpread createFragmentSpread(@NotNull GraphQLFragmentSpread fragment) {
+  private @Nullable FragmentSpread createFragmentSpread(GraphQLFragmentSpread fragment) {
     FragmentSpread.Builder fragmentSpread = FragmentSpread.newFragmentSpread().name(fragment.getName());
     addCommonData(fragmentSpread, fragment);
     fragmentSpread.directives(createDirectives(fragment.getDirectives()));
     return checkNode(fragmentSpread.build());
   }
 
-  private @NotNull List<VariableDefinition> createVariableDefinitions(@Nullable GraphQLVariableDefinitions definitions) {
+  private List<VariableDefinition> createVariableDefinitions(@Nullable GraphQLVariableDefinitions definitions) {
     if (definitions == null) {
       return emptyList();
     }
     return mapNotNull(definitions.getVariableDefinitions(), this::createVariableDefinition);
   }
 
-  private @Nullable VariableDefinition createVariableDefinition(@NotNull GraphQLVariableDefinition definition) {
+  private @Nullable VariableDefinition createVariableDefinition(GraphQLVariableDefinition definition) {
     VariableDefinition.Builder variableDefinition = VariableDefinition.newVariableDefinition();
     addCommonData(variableDefinition, definition);
     variableDefinition.name(definition.getVariable().getName());
@@ -278,7 +276,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(variableDefinition.build());
   }
 
-  private @Nullable FragmentDefinition createFragmentDefinition(@NotNull GraphQLFragmentDefinition definition) {
+  private @Nullable FragmentDefinition createFragmentDefinition(GraphQLFragmentDefinition definition) {
     FragmentDefinition.Builder fragmentDefinition = FragmentDefinition.newFragmentDefinition();
     addCommonData(fragmentDefinition, definition);
     fragmentDefinition.name(definition.getName());
@@ -329,7 +327,7 @@ public final class GraphQLPsiDocumentBuilder {
   }
 
 
-  private @Nullable Field createField(@NotNull GraphQLField field) {
+  private @Nullable Field createField(GraphQLField field) {
     Field.Builder builder = Field.newField();
     addCommonData(builder, field);
     builder.name(field.getName());
@@ -345,7 +343,7 @@ public final class GraphQLPsiDocumentBuilder {
   }
 
 
-  private @NotNull InlineFragment createInlineFragment(@NotNull GraphQLInlineFragment fragment) {
+  private InlineFragment createInlineFragment(GraphQLInlineFragment fragment) {
     InlineFragment.Builder inlineFragment = InlineFragment.newInlineFragment();
     addCommonData(inlineFragment, fragment);
     GraphQLTypeCondition typeCondition = fragment.getTypeCondition();
@@ -360,7 +358,7 @@ public final class GraphQLPsiDocumentBuilder {
     return inlineFragment.build();
   }
 
-  private @Nullable SDLDefinition createTypeSystemDefinition(@NotNull GraphQLTypeSystemDefinition definition) {
+  private @Nullable SDLDefinition createTypeSystemDefinition(GraphQLTypeSystemDefinition definition) {
     if (definition instanceof GraphQLSchemaDefinition) {
       return createSchemaDefinition((GraphQLSchemaDefinition)definition);
     }
@@ -375,7 +373,7 @@ public final class GraphQLPsiDocumentBuilder {
     }
   }
 
-  private @Nullable TypeDefinition createTypeExtension(@NotNull GraphQLTypeExtension extension) {
+  private @Nullable TypeDefinition createTypeExtension(GraphQLTypeExtension extension) {
     if (extension instanceof GraphQLEnumTypeExtensionDefinition) {
       return createEnumTypeExtensionDefinition(((GraphQLEnumTypeExtensionDefinition)extension));
     }
@@ -399,7 +397,7 @@ public final class GraphQLPsiDocumentBuilder {
     }
   }
 
-  private @Nullable TypeDefinition createTypeDefinition(@NotNull GraphQLTypeDefinition definition) {
+  private @Nullable TypeDefinition createTypeDefinition(GraphQLTypeDefinition definition) {
     if (definition instanceof GraphQLEnumTypeDefinition) {
       return createEnumTypeDefinition(((GraphQLEnumTypeDefinition)definition));
     }
@@ -448,7 +446,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(builder.build());
   }
 
-  private @Nullable NonNullType createNonNullType(@NotNull GraphQLNonNullType nonNullType) {
+  private @Nullable NonNullType createNonNullType(GraphQLNonNullType nonNullType) {
     NonNullType.Builder builder = NonNullType.newNonNullType();
     addCommonData(builder, nonNullType);
     GraphQLType type = nonNullType.getType();
@@ -464,14 +462,14 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(builder.build());
   }
 
-  private @NotNull ListType createListType(@NotNull GraphQLListType listType) {
+  private ListType createListType(GraphQLListType listType) {
     ListType.Builder builder = ListType.newListType();
     addCommonData(builder, listType);
     builder.type(createType(listType.getType()));
     return checkNode(builder.build());
   }
 
-  private @Nullable Argument createArgument(@NotNull GraphQLArgument argument) {
+  private @Nullable Argument createArgument(GraphQLArgument argument) {
     Argument.Builder builder = Argument.newArgument();
     addCommonData(builder, argument);
     builder.name(argument.getName());
@@ -479,7 +477,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(builder.build());
   }
 
-  private @NotNull List<Argument> createArguments(@Nullable GraphQLArguments arguments) {
+  private List<Argument> createArguments(@Nullable GraphQLArguments arguments) {
     if (arguments == null) {
       return emptyList();
     }
@@ -487,11 +485,11 @@ public final class GraphQLPsiDocumentBuilder {
   }
 
 
-  private @NotNull List<Directive> createDirectives(@NotNull List<GraphQLDirective> directives) {
+  private List<Directive> createDirectives(List<GraphQLDirective> directives) {
     return mapNotNull(directives, this::createDirective);
   }
 
-  private @Nullable Directive createDirective(@NotNull GraphQLDirective directive) {
+  private @Nullable Directive createDirective(GraphQLDirective directive) {
     Directive.Builder builder = Directive.newDirective();
     builder.name(directive.getName());
     addCommonData(builder, directive);
@@ -499,7 +497,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(builder.build());
   }
 
-  private @NotNull SchemaDefinition createSchemaDefinition(@NotNull GraphQLSchemaDefinition schemaDefinition) {
+  private SchemaDefinition createSchemaDefinition(GraphQLSchemaDefinition schemaDefinition) {
     SchemaDefinition.Builder def = SchemaDefinition.newSchemaDefinition();
     addCommonData(def, schemaDefinition);
     def.directives(createDirectives(schemaDefinition.getDirectives()));
@@ -512,7 +510,7 @@ public final class GraphQLPsiDocumentBuilder {
     return def.build();
   }
 
-  private @NotNull SchemaExtensionDefinition createSchemaExtension(@NotNull GraphQLSchemaExtension extension) {
+  private SchemaExtensionDefinition createSchemaExtension(GraphQLSchemaExtension extension) {
     SchemaExtensionDefinition.Builder def = SchemaExtensionDefinition.newSchemaExtensionDefinition();
     addCommonData(def, extension);
     def.directives(createDirectives(extension.getDirectives()));
@@ -525,7 +523,7 @@ public final class GraphQLPsiDocumentBuilder {
     return def.build();
   }
 
-  private @Nullable OperationTypeDefinition createOperationTypeDefinition(@NotNull GraphQLOperationTypeDefinition definition) {
+  private @Nullable OperationTypeDefinition createOperationTypeDefinition(GraphQLOperationTypeDefinition definition) {
     OperationTypeDefinition.Builder def = OperationTypeDefinition.newOperationTypeDefinition();
     GraphQLOperationType operationType = definition.getOperationType();
     if (operationType != null) {
@@ -536,7 +534,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable ScalarTypeDefinition createScalarTypeDefinition(@NotNull GraphQLScalarTypeDefinition typeDefinition) {
+  private @Nullable ScalarTypeDefinition createScalarTypeDefinition(GraphQLScalarTypeDefinition typeDefinition) {
     ScalarTypeDefinition.Builder def = ScalarTypeDefinition.newScalarTypeDefinition();
     GraphQLTypeNameDefinition typeNameDefinition = typeDefinition.getTypeNameDefinition();
     if (typeNameDefinition != null) {
@@ -548,7 +546,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable ScalarTypeExtensionDefinition createScalarTypeExtensionDefinition(@NotNull GraphQLScalarTypeExtensionDefinition extensionDefinition) {
+  private @Nullable ScalarTypeExtensionDefinition createScalarTypeExtensionDefinition(GraphQLScalarTypeExtensionDefinition extensionDefinition) {
     ScalarTypeExtensionDefinition.Builder def = ScalarTypeExtensionDefinition.newScalarTypeExtensionDefinition();
     GraphQLTypeName typeName = extensionDefinition.getTypeName();
     if (typeName != null) {
@@ -559,7 +557,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable ObjectTypeDefinition createObjectTypeDefinition(@NotNull GraphQLObjectTypeDefinition typeDefinition) {
+  private @Nullable ObjectTypeDefinition createObjectTypeDefinition(GraphQLObjectTypeDefinition typeDefinition) {
     ObjectTypeDefinition.Builder def = ObjectTypeDefinition.newObjectTypeDefinition();
     GraphQLTypeNameDefinition typeNameDefinition = typeDefinition.getTypeNameDefinition();
     if (typeNameDefinition != null) {
@@ -573,7 +571,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable ObjectTypeExtensionDefinition createObjectTypeExtensionDefinition(@NotNull GraphQLObjectTypeExtensionDefinition extensionDefinition) {
+  private @Nullable ObjectTypeExtensionDefinition createObjectTypeExtensionDefinition(GraphQLObjectTypeExtensionDefinition extensionDefinition) {
     ObjectTypeExtensionDefinition.Builder def = ObjectTypeExtensionDefinition.newObjectTypeExtensionDefinition();
     GraphQLTypeName typeName = extensionDefinition.getTypeName();
     if (typeName != null) {
@@ -590,14 +588,14 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @NotNull List<FieldDefinition> createFieldDefinitions(@Nullable GraphQLFieldsDefinition fieldsDefinition) {
+  private List<FieldDefinition> createFieldDefinitions(@Nullable GraphQLFieldsDefinition fieldsDefinition) {
     if (fieldsDefinition == null) {
       return emptyList();
     }
     return mapNotNull(fieldsDefinition.getFieldDefinitionList(), this::createFieldDefinition);
   }
 
-  private @Nullable FieldDefinition createFieldDefinition(@NotNull GraphQLFieldDefinition fieldDefinition) {
+  private @Nullable FieldDefinition createFieldDefinition(GraphQLFieldDefinition fieldDefinition) {
     FieldDefinition.Builder def = FieldDefinition.newFieldDefinition();
     def.name(fieldDefinition.getName());
     def.type(createType(fieldDefinition.getType()));
@@ -611,11 +609,11 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @NotNull List<InputValueDefinition> createInputValueDefinitions(@NotNull List<GraphQLInputValueDefinition> defs) {
+  private List<InputValueDefinition> createInputValueDefinitions(List<GraphQLInputValueDefinition> defs) {
     return mapNotNull(defs, this::createInputValueDefinition);
   }
 
-  private @Nullable InputValueDefinition createInputValueDefinition(@NotNull GraphQLInputValueDefinition valueDefinition) {
+  private @Nullable InputValueDefinition createInputValueDefinition(GraphQLInputValueDefinition valueDefinition) {
     InputValueDefinition.Builder def = InputValueDefinition.newInputValueDefinition();
     def.name(valueDefinition.getName());
     def.type(createType(valueDefinition.getType()));
@@ -629,7 +627,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable InterfaceTypeDefinition createInterfaceTypeDefinition(@NotNull GraphQLInterfaceTypeDefinition typeDefinition) {
+  private @Nullable InterfaceTypeDefinition createInterfaceTypeDefinition(GraphQLInterfaceTypeDefinition typeDefinition) {
     InterfaceTypeDefinition.Builder def = InterfaceTypeDefinition.newInterfaceTypeDefinition();
     GraphQLTypeNameDefinition typeNameDefinition = typeDefinition.getTypeNameDefinition();
     if (typeNameDefinition != null) {
@@ -644,7 +642,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable InterfaceTypeExtensionDefinition createInterfaceTypeExtensionDefinition(@NotNull GraphQLInterfaceTypeExtensionDefinition extensionDefinition) {
+  private @Nullable InterfaceTypeExtensionDefinition createInterfaceTypeExtensionDefinition(GraphQLInterfaceTypeExtensionDefinition extensionDefinition) {
     InterfaceTypeExtensionDefinition.Builder def = InterfaceTypeExtensionDefinition.newInterfaceTypeExtensionDefinition();
     GraphQLTypeName typeName = extensionDefinition.getTypeName();
     if (typeName != null) {
@@ -658,7 +656,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable UnionTypeDefinition createUnionTypeDefinition(@NotNull GraphQLUnionTypeDefinition typeDefinition) {
+  private @Nullable UnionTypeDefinition createUnionTypeDefinition(GraphQLUnionTypeDefinition typeDefinition) {
     UnionTypeDefinition.Builder def = UnionTypeDefinition.newUnionTypeDefinition();
     GraphQLTypeNameDefinition typeNameDefinition = typeDefinition.getTypeNameDefinition();
     if (typeNameDefinition != null) {
@@ -684,7 +682,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable UnionTypeExtensionDefinition createUnionTypeExtensionDefinition(@NotNull GraphQLUnionTypeExtensionDefinition extensionDefinition) {
+  private @Nullable UnionTypeExtensionDefinition createUnionTypeExtensionDefinition(GraphQLUnionTypeExtensionDefinition extensionDefinition) {
     UnionTypeExtensionDefinition.Builder def = UnionTypeExtensionDefinition.newUnionTypeExtensionDefinition();
     GraphQLTypeName typeName = extensionDefinition.getTypeName();
     if (typeName != null) {
@@ -709,7 +707,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable EnumTypeDefinition createEnumTypeDefinition(@NotNull GraphQLEnumTypeDefinition enumTypeDefinition) {
+  private @Nullable EnumTypeDefinition createEnumTypeDefinition(GraphQLEnumTypeDefinition enumTypeDefinition) {
     EnumTypeDefinition.Builder def = EnumTypeDefinition.newEnumTypeDefinition();
     GraphQLTypeNameDefinition typeNameDefinition = enumTypeDefinition.getTypeNameDefinition();
     if (typeNameDefinition != null) {
@@ -726,7 +724,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable EnumTypeExtensionDefinition createEnumTypeExtensionDefinition(@NotNull GraphQLEnumTypeExtensionDefinition extensionDefinition) {
+  private @Nullable EnumTypeExtensionDefinition createEnumTypeExtensionDefinition(GraphQLEnumTypeExtensionDefinition extensionDefinition) {
     EnumTypeExtensionDefinition.Builder def = EnumTypeExtensionDefinition.newEnumTypeExtensionDefinition();
     GraphQLTypeName typeName = extensionDefinition.getTypeName();
     if (typeName != null) {
@@ -742,7 +740,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable EnumValueDefinition createEnumValueDefinition(@NotNull GraphQLEnumValueDefinition valueDefinition) {
+  private @Nullable EnumValueDefinition createEnumValueDefinition(GraphQLEnumValueDefinition valueDefinition) {
     EnumValueDefinition.Builder def = EnumValueDefinition.newEnumValueDefinition();
     def.name(valueDefinition.getEnumValue().getName());
     addCommonData(def, valueDefinition);
@@ -751,7 +749,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable InputObjectTypeDefinition createInputObjectTypeDefinition(@NotNull GraphQLInputObjectTypeDefinition typeDefinition) {
+  private @Nullable InputObjectTypeDefinition createInputObjectTypeDefinition(GraphQLInputObjectTypeDefinition typeDefinition) {
     InputObjectTypeDefinition.Builder def = InputObjectTypeDefinition.newInputObjectDefinition();
     GraphQLTypeNameDefinition typeNameDefinition = typeDefinition.getTypeNameDefinition();
     if (typeNameDefinition != null) {
@@ -767,7 +765,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable InputObjectTypeExtensionDefinition createInputObjectTypeExtensionDefinition(@NotNull GraphQLInputObjectTypeExtensionDefinition extensionDefinition) {
+  private @Nullable InputObjectTypeExtensionDefinition createInputObjectTypeExtensionDefinition(GraphQLInputObjectTypeExtensionDefinition extensionDefinition) {
     InputObjectTypeExtensionDefinition.Builder def = InputObjectTypeExtensionDefinition.newInputObjectTypeExtensionDefinition();
     GraphQLTypeName typeName = extensionDefinition.getTypeName();
     if (typeName != null) {
@@ -782,7 +780,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable DirectiveDefinition createDirectiveDefinition(@NotNull GraphQLDirectiveDefinition directiveDefinition) {
+  private @Nullable DirectiveDefinition createDirectiveDefinition(GraphQLDirectiveDefinition directiveDefinition) {
     DirectiveDefinition.Builder def = DirectiveDefinition.newDirectiveDefinition();
     GraphQLIdentifier nameIdentifier = directiveDefinition.getNameIdentifier();
     if (nameIdentifier != null) {
@@ -812,7 +810,7 @@ public final class GraphQLPsiDocumentBuilder {
     return checkNode(def.build());
   }
 
-  private @Nullable DirectiveLocation createDirectiveLocation(@NotNull GraphQLDirectiveLocation directiveLocation) {
+  private @Nullable DirectiveLocation createDirectiveLocation(GraphQLDirectiveLocation directiveLocation) {
     DirectiveLocation.Builder def = DirectiveLocation.newDirectiveLocation();
     def.name(directiveLocation.getText());
     addCommonData(def, directiveLocation);
@@ -900,7 +898,7 @@ public final class GraphQLPsiDocumentBuilder {
     return assertShouldNeverHappen();
   }
 
-  private void addCommonData(NodeBuilder nodeBuilder, @NotNull GraphQLElement element) {
+  private void addCommonData(NodeBuilder nodeBuilder, GraphQLElement element) {
     nodeBuilder.sourceLocation(GraphQLTypeDefinitionUtil.getSourceLocation(element));
 
     if (myIsInLibrary) {
@@ -916,7 +914,7 @@ public final class GraphQLPsiDocumentBuilder {
     return new Description(content, sourceLocation, multiLine);
   }
 
-  private @NotNull List<Type> getImplements(@Nullable GraphQLImplementsInterfaces implementsInterfaces) {
+  private List<Type> getImplements(@Nullable GraphQLImplementsInterfaces implementsInterfaces) {
     if (implementsInterfaces == null) return Collections.emptyList();
 
     List<Type> implementz = new ArrayList<>();

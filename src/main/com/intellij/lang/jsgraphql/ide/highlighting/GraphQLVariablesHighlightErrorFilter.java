@@ -7,16 +7,17 @@
  */
 package com.intellij.lang.jsgraphql.ide.highlighting;
 
-import com.intellij.codeInsight.highlighting.HighlightErrorFilter;
 import com.intellij.json.psi.JsonFile;
 import com.intellij.lang.jsgraphql.ui.GraphQLUIProjectService;
-import com.intellij.psi.PsiErrorElement;
-import com.intellij.psi.PsiFile;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.editor.HighlightErrorFilter;
+import consulo.language.psi.PsiErrorElement;
+import consulo.language.psi.PsiFile;
 
-final class GraphQLVariablesHighlightErrorFilter extends HighlightErrorFilter {
+@ExtensionImpl
+public final class GraphQLVariablesHighlightErrorFilter extends HighlightErrorFilter {
   @Override
-  public boolean shouldHighlightErrorElement(@NotNull PsiErrorElement element) {
+  public boolean shouldHighlightErrorElement(PsiErrorElement element) {
     final PsiFile file = element.getContainingFile();
     if (file instanceof JsonFile) {
       if (Boolean.TRUE.equals(file.getVirtualFile().getUserData(GraphQLUIProjectService.IS_GRAPH_QL_VARIABLES_VIRTUAL_FILE))) {

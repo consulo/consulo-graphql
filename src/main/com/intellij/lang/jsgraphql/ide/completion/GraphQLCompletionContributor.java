@@ -9,14 +9,17 @@ package com.intellij.lang.jsgraphql.ide.completion;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.intellij.codeInsight.completion.AddSpaceInsertHandler;
-import com.intellij.codeInsight.completion.CompletionContributor;
-import com.intellij.codeInsight.completion.CompletionParameters;
-import com.intellij.codeInsight.completion.CompletionProvider;
-import com.intellij.codeInsight.completion.CompletionResultSet;
-import com.intellij.codeInsight.completion.CompletionType;
-import com.intellij.codeInsight.completion.InsertHandler;
-import com.intellij.codeInsight.lookup.LookupElement;
+import com.intellij.lang.jsgraphql.GraphQLLanguage;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.Language;
+import consulo.language.editor.completion.lookup.AddSpaceInsertHandler;
+import consulo.language.editor.completion.CompletionContributor;
+import consulo.language.editor.completion.CompletionParameters;
+import consulo.language.editor.completion.CompletionProvider;
+import consulo.language.editor.completion.CompletionResultSet;
+import consulo.language.editor.completion.CompletionType;
+import consulo.language.editor.completion.lookup.InsertHandler;
+import consulo.language.editor.completion.lookup.LookupElement;
 import com.intellij.lang.jsgraphql.ide.resolve.GraphQLResolveUtil;
 import com.intellij.lang.jsgraphql.ide.search.GraphQLPsiSearchHelper;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgument;
@@ -104,26 +107,23 @@ import com.intellij.lang.jsgraphql.types.schema.GraphQLUnionType;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLUnmodifiedType;
 import com.intellij.lang.jsgraphql.types.schema.idl.TypeDefinitionRegistry;
 import com.intellij.lang.jsgraphql.types.validation.rules.VariablesTypesMatcher;
-import com.intellij.openapi.editor.Document;
-import com.intellij.openapi.util.Ref;
-import com.intellij.patterns.ElementPattern;
-import com.intellij.patterns.PlatformPatterns;
-import com.intellij.patterns.PsiElementPattern;
-import com.intellij.patterns.StandardPatterns;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiErrorElement;
-import com.intellij.psi.PsiNamedElement;
-import com.intellij.psi.TokenType;
-import com.intellij.psi.impl.source.tree.LeafPsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.psi.util.PsiUtilCore;
-import com.intellij.util.Consumer;
-import com.intellij.util.ProcessingContext;
-import com.intellij.util.SmartList;
-import com.intellij.util.containers.ContainerUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.document.Document;
+import consulo.util.lang.ref.Ref;
+import consulo.language.pattern.ElementPattern;
+import consulo.language.pattern.PlatformPatterns;
+import consulo.language.pattern.PsiElementPattern;
+import consulo.language.pattern.StandardPatterns;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiErrorElement;
+import consulo.language.psi.PsiNamedElement;
+import consulo.language.ast.TokenType;
+import consulo.language.psi.LeafPsiElement;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.language.psi.PsiUtilCore;
+import consulo.language.util.ProcessingContext;
+import consulo.util.collection.SmartList;
+import consulo.util.collection.ContainerUtil;
+import org.jspecify.annotations.Nullable;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -131,6 +131,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.intellij.lang.jsgraphql.ide.completion.GraphQLCompletionKeyword.DIRECTIVE;
@@ -151,9 +152,10 @@ import static com.intellij.lang.jsgraphql.ide.completion.GraphQLCompletionKeywor
 import static com.intellij.lang.jsgraphql.ide.completion.GraphQLCompletionKeyword.TRUE;
 import static com.intellij.lang.jsgraphql.ide.completion.GraphQLCompletionKeyword.TYPE;
 import static com.intellij.lang.jsgraphql.ide.completion.GraphQLCompletionKeyword.UNION;
-import static com.intellij.patterns.PlatformPatterns.psiComment;
-import static com.intellij.patterns.PlatformPatterns.psiElement;
+import static consulo.language.pattern.PlatformPatterns.psiComment;
+import static consulo.language.pattern.PlatformPatterns.psiElement;
 
+@ExtensionImpl
 @SuppressWarnings("rawtypes")
 public final class GraphQLCompletionContributor extends CompletionContributor {
 
@@ -271,12 +273,17 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
     completeVariableName();
   }
 
+  @Override
+  public Language getLanguage() {
+    return GraphQLLanguage.INSTANCE;
+  }
+
   private void completionOfOperationKeywordsInSchemaDefinition() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLOperationTypeDefinition operationTypeDefinition = PsiTreeUtil.getParentOfType(completionElement,
                                                                                                    GraphQLOperationTypeDefinition.class);
@@ -303,11 +310,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeOperationTypeNamesInSchemaDefinition() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         GraphQLDefinition definition = GraphQLResolveUtil.findContainingDefinition(completionElement);
         if (!(definition instanceof GraphQLSchemaDefinition) && !(definition instanceof GraphQLSchemaExtension)) {
@@ -331,11 +338,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeInputFieldDefinitionAndArgumentInputTypes() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         final TypeDefinitionRegistry registry = GraphQLRegistryProvider.getInstance(completionElement.getProject())
           .getRegistryInfo(parameters.getOriginalFile()).getTypeDefinitionRegistry();
@@ -349,11 +356,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeFieldDefinitionTypes() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         GraphQLSchemaInfo schemaInfo = GraphQLSchemaProvider.getInstance(completionElement.getProject())
           .getSchemaInfo(completionElement);
@@ -379,11 +386,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeUnionMemberTypeName() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLUnionMembers unionMembers = PsiTreeUtil.getParentOfType(completionElement, GraphQLUnionMembers.class);
         if (unionMembers == null) {
@@ -410,11 +417,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeFieldDefinitionFromImplementedInterface() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLDefinition definition = GraphQLResolveUtil.findContainingDefinition(completionElement);
         if (definition == null) {
@@ -454,11 +461,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeImplementsTypeName() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLImplementsInterfaces implementsInterfaces =
           PsiTreeUtil.getParentOfType(completionElement, GraphQLImplementsInterfaces.class);
@@ -483,11 +490,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeImplementsKeyword() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         // TODO: [vepanimas] extract a common interface for implementing types
         final GraphQLTypeSystemDefinition typeDefinition = PsiTreeUtil.getParentOfType(completionElement,
@@ -526,11 +533,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeConstants() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
 
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLTypeScopeProvider typeScopeProvider = PsiTreeUtil.getParentOfType(completionElement,
@@ -568,11 +575,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeEnumNamesInList() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
 
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLTypeScopeProvider typeScopeProvider = PsiTreeUtil.getParentOfType(completionElement,
@@ -599,11 +606,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeVariableDefinitionTypeName() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
 
         final PsiElement completionElement = Optional.ofNullable(parameters.getOriginalPosition()).orElse(parameters.getPosition());
         final TypeDefinitionRegistry registry = GraphQLRegistryProvider.getInstance(completionElement.getProject())
@@ -616,7 +623,7 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
            provider);
   }
 
-  private void addInputTypeCompletions(@NotNull CompletionResultSet result, TypeDefinitionRegistry registry) {
+  private void addInputTypeCompletions(CompletionResultSet result, TypeDefinitionRegistry registry) {
     if (registry != null) {
       registry.scalars().values().forEach(
         scalar -> result.addElement(GraphQLCompletionUtil.createTypeNameLookupElement(scalar.getName())));
@@ -630,11 +637,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeDirectiveLocation() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLDirectiveLocations directiveLocations =
           PsiTreeUtil.getParentOfType(completionElement, GraphQLDirectiveLocations.class);
@@ -689,11 +696,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeDirectiveName() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
 
         final PsiElement completionElement = Optional.ofNullable(parameters.getOriginalPosition()).orElse(parameters.getPosition());
         final TypeDefinitionRegistry registry = GraphQLRegistryProvider.getInstance(completionElement.getProject())
@@ -728,11 +735,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeObjectValueField() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
 
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLTypeScopeProvider typeScopeProvider = PsiTreeUtil.getParentOfType(completionElement,
@@ -770,11 +777,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeArgumentName() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = Optional.ofNullable(parameters.getOriginalPosition()).orElse(parameters.getPosition());
         final GraphQLNamedElement element =
           PsiTreeUtil.getParentOfType(completionElement, GraphQLField.class, GraphQLDirective.class);
@@ -790,9 +797,9 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
         }
       }
 
-      private void addDirectiveArguments(@NotNull CompletionResultSet result,
-                                         @NotNull PsiElement completionElement,
-                                         @NotNull GraphQLDirective directive) {
+      private void addDirectiveArguments(CompletionResultSet result,
+                                         PsiElement completionElement,
+                                         GraphQLDirective directive) {
         final GraphQLSchema schema = GraphQLSchemaProvider.getInstance(completionElement.getProject())
           .getSchemaInfo(completionElement).getSchema();
         com.intellij.lang.jsgraphql.types.schema.GraphQLDirective directiveDefinition =
@@ -810,7 +817,7 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
         addArgumentResults(result, directiveDefinition.getArguments(), existingArgumentNames);
       }
 
-      private void addFieldArguments(@NotNull CompletionResultSet result, @NotNull GraphQLField field) {
+      private void addFieldArguments(CompletionResultSet result, GraphQLField field) {
         final GraphQLTypeScopeProvider typeScopeProvider = PsiTreeUtil.getParentOfType(field, GraphQLTypeScopeProvider.class);
         if (typeScopeProvider == null) {
           return;
@@ -833,9 +840,9 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
         addArgumentResults(result, fieldDefinition.getArguments(), existingArgumentNames);
       }
 
-      private void addArgumentResults(@NotNull CompletionResultSet result,
-                                      @NotNull List<com.intellij.lang.jsgraphql.types.schema.GraphQLArgument> arguments,
-                                      @NotNull Set<String> existingArgumentNames) {
+      private void addArgumentResults(CompletionResultSet result,
+                                      List<com.intellij.lang.jsgraphql.types.schema.GraphQLArgument> arguments,
+                                      Set<String> existingArgumentNames) {
         for (com.intellij.lang.jsgraphql.types.schema.GraphQLArgument graphQLArgument : arguments) {
           String name = graphQLArgument.getName();
           if (name != null && !existingArgumentNames.contains(name)) {
@@ -849,11 +856,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeSpreadFragmentName() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
 
         // the on keyword for inline fragments
         result.addElement(GraphQLCompletionUtil.createContextKeywordLookupElement(ON, GraphQLCompletionUtil.ON_KEYWORD_HANDLER));
@@ -892,11 +899,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeFragmentOnTypeName() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
 
         final PsiElement completionElement = parameters.getPosition();
 
@@ -968,12 +975,12 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
                   final List<Type> memberTypes = ((UnionTypeDefinition)typeToFragmentOn).getMemberTypes();
                   if (memberTypes != null) {
                     memberTypes.forEach(memberType -> typeDefinitionRegistry.getType(memberType).ifPresent(
-                      memberTypeDefinition -> addTypesRecursive.get().consume(memberTypeDefinition)));
+                      memberTypeDefinition -> addTypesRecursive.get().accept(memberTypeDefinition)));
                   }
                 }
               };
               addTypesRecursive.set(addTypes);
-              addTypes.consume(fragmentType);
+              addTypes.accept(fragmentType);
             }
           }
         }
@@ -990,11 +997,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeFieldNames() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
 
         final PsiElement completionElement = Optional.ofNullable(parameters.getOriginalPosition()).orElse(parameters.getPosition());
 
@@ -1046,7 +1053,7 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
 
 
       private static @Nullable InsertHandler<LookupElement> getInsertHandler(
-        @NotNull com.intellij.lang.jsgraphql.types.schema.GraphQLFieldDefinition field) {
+        com.intellij.lang.jsgraphql.types.schema.GraphQLFieldDefinition field) {
         if (GraphQLSchemaUtil.hasRequiredArgs(field)) {
           return GraphQLCompletionUtil.ARGUMENTS_LIST_HANDLER;
         }
@@ -1067,11 +1074,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeTypeNameToExtend() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLTypeExtension typeExtension = PsiTreeUtil.getParentOfType(completionElement, GraphQLTypeExtension.class);
         if (typeExtension == null) {
@@ -1127,11 +1134,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeExtendFollowingKeyword() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         for (GraphQLCompletionKeyword keyword : EXTEND_KEYWORDS) {
           result.addElement(GraphQLCompletionUtil.createContextKeywordLookupElement(keyword));
         }
@@ -1141,11 +1148,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeTopLevelKeywords() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         Document document = parameters.getEditor().getDocument();
         int line = document.getLineNumber(parameters.getOffset());
         PsiElement prevVisibleLeaf = PsiTreeUtil.prevVisibleLeaf(parameters.getPosition());
@@ -1167,11 +1174,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   private void completeVariableName() {
-    CompletionProvider<CompletionParameters> provider = new CompletionProvider<>() {
+    CompletionProvider provider = new CompletionProvider() {
       @Override
-      protected void addCompletions(final @NotNull CompletionParameters parameters,
-                                    @NotNull ProcessingContext context,
-                                    @NotNull CompletionResultSet result) {
+      public void addCompletions(final CompletionParameters parameters,
+                                 ProcessingContext context,
+                                 CompletionResultSet result) {
         final PsiElement completionElement = parameters.getPosition();
         final GraphQLTypeScopeProvider typeScopeProvider =
           PsiTreeUtil.getParentOfType(completionElement, GraphQLTypeScopeProvider.class);
@@ -1251,7 +1258,7 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
   @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-  private boolean isValidDirectiveLocation(@NotNull EnumSet<Introspection.DirectiveLocation> validLocations,
+  private boolean isValidDirectiveLocation(EnumSet<Introspection.DirectiveLocation> validLocations,
                                            @Nullable PsiElement completionPosition) {
     final GraphQLDirectivesAware directivesAware = PsiTreeUtil.getParentOfType(completionPosition, GraphQLDirectivesAware.class);
     if (directivesAware == null) {
@@ -1265,8 +1272,8 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
     return false;
   }
 
-  private boolean isValidDirectiveLocation(@NotNull GraphQLDirectivesAware directivesAware,
-                                           @NotNull Introspection.DirectiveLocation directiveLocation) {
+  private boolean isValidDirectiveLocation(GraphQLDirectivesAware directivesAware,
+                                           Introspection.DirectiveLocation directiveLocation) {
     switch (directiveLocation) {
       // Executable locations
       case QUERY:
@@ -1329,11 +1336,11 @@ public final class GraphQLCompletionContributor extends CompletionContributor {
   }
 
 
-  private static boolean isIgnoredType(@NotNull TypeDefinition type) {
+  private static boolean isIgnoredType(TypeDefinition type) {
     return isIgnoredType(type.getName());
   }
 
-  private static boolean isIgnoredType(@NotNull String type) {
+  private static boolean isIgnoredType(String type) {
     return GraphQLKnownTypes.isIntrospectionType(type);
   }
 }

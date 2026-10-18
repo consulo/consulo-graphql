@@ -46,9 +46,8 @@ import com.intellij.lang.jsgraphql.types.schema.idl.errors.SchemaProblem;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.SchemaRedefinitionError;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.TypeRedefinitionError;
 import com.intellij.lang.jsgraphql.types.util.FpKit;
-import com.intellij.openapi.progress.ProgressManager;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.application.progress.ProgressManager;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -84,7 +83,7 @@ public class TypeDefinitionRegistry {
 
   private final List<GraphQLException> myErrors = new ArrayList<>();
 
-  public static <T extends Node> Stream<T> fromSourceNodes(@NotNull Stream<T> definitions, @NotNull Class<T> targetClass) {
+  public static <T extends Node> Stream<T> fromSourceNodes(Stream<T> definitions, Class<T> targetClass) {
     //noinspection unchecked
     return definitions
       .flatMap(def -> def.isComposite() ? (Stream<? extends Node>)def.getSourceNodes().stream() : Stream.of(def))
@@ -92,15 +91,15 @@ public class TypeDefinitionRegistry {
       .map(targetClass::cast);
   }
 
-  public static <T extends Node> List<T> fromSourceNodes(@NotNull List<T> nodes, @NotNull Class<T> targetClass) {
+  public static <T extends Node> List<T> fromSourceNodes(List<T> nodes, Class<T> targetClass) {
     return fromSourceNodes(nodes.stream(), targetClass).collect(Collectors.toList());
   }
 
-  public @NotNull List<GraphQLException> getErrors() {
+  public List<GraphQLException> getErrors() {
     return Collections.unmodifiableList(myErrors);
   }
 
-  public void addError(@NotNull GraphQLException error) {
+  public void addError(GraphQLException error) {
     myErrors.add(error);
   }
 
@@ -362,19 +361,19 @@ public class TypeDefinitionRegistry {
            objectTypeExtensions.containsKey(name);
   }
 
-  public @NotNull Optional<TypeDefinition> getType(@Nullable Type type) {
+  public Optional<TypeDefinition> getType(@Nullable Type type) {
     if (type == null) return Optional.empty();
     String typeName = TypeInfo.typeInfo(type).getName();
     return getType(typeName);
   }
 
-  public @NotNull <T extends TypeDefinition> Optional<T> getType(@Nullable Type type, Class<T> ofType) {
+  public <T extends TypeDefinition> Optional<T> getType(@Nullable Type type, Class<T> ofType) {
     if (type == null) return Optional.empty();
     String typeName = TypeInfo.typeInfo(type).getName();
     return getType(typeName, ofType);
   }
 
-  public @NotNull Optional<TypeDefinition> getType(@Nullable String typeName) {
+  public Optional<TypeDefinition> getType(@Nullable String typeName) {
     ProgressManager.checkCanceled();
     TypeDefinition<?> typeDefinition = types.get(typeName);
     if (typeDefinition != null) {
@@ -387,7 +386,7 @@ public class TypeDefinitionRegistry {
     return Optional.empty();
   }
 
-  public <T extends TypeDefinition> @NotNull Optional<T> getType(@Nullable String typeName, Class<T> ofType) {
+  public <T extends TypeDefinition> Optional<T> getType(@Nullable String typeName, Class<T> ofType) {
     Optional<TypeDefinition> type = getType(typeName);
     if (type.isPresent()) {
       TypeDefinition typeDefinition = type.get();

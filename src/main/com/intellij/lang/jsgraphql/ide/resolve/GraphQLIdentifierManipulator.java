@@ -9,22 +9,23 @@ package com.intellij.lang.jsgraphql.ide.resolve;
 
 import com.intellij.lang.jsgraphql.psi.GraphQLElementTypes;
 import com.intellij.lang.jsgraphql.psi.impl.GraphQLIdentifierImpl;
-import com.intellij.openapi.util.TextRange;
-import com.intellij.psi.AbstractElementManipulator;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.impl.source.SourceTreeToPsiMap;
-import com.intellij.psi.impl.source.tree.Factory;
-import com.intellij.psi.impl.source.tree.LeafElement;
-import com.intellij.util.IncorrectOperationException;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.document.util.TextRange;
+import consulo.language.impl.ast.Factory;
+import consulo.language.impl.ast.LeafElement;
+import consulo.language.impl.psi.SourceTreeToPsiMap;
+import consulo.language.psi.AbstractElementManipulator;
+import consulo.language.psi.PsiElement;
+import consulo.language.util.IncorrectOperationException;
 
 /**
  * Implements renaming of GraphQL identifiers
  */
+@ExtensionImpl
 public final class GraphQLIdentifierManipulator extends AbstractElementManipulator<GraphQLIdentifierImpl> {
 
   @Override
-  public GraphQLIdentifierImpl handleContentChange(@NotNull GraphQLIdentifierImpl element, @NotNull TextRange range, String newContent)
+  public GraphQLIdentifierImpl handleContentChange(GraphQLIdentifierImpl element, TextRange range, String newContent)
     throws IncorrectOperationException {
     // replace the NAME leaf element inside the identifier
     final LeafElement renamedLeaf = Factory.createSingleLeafElement(GraphQLElementTypes.NAME, newContent, null, element.getManager());
@@ -33,5 +34,10 @@ public final class GraphQLIdentifierManipulator extends AbstractElementManipulat
       element.getFirstChild().replace(renamedPsiElement);
     }
     return element;
+  }
+
+  @Override
+  public Class<GraphQLIdentifierImpl> getElementClass() {
+    return GraphQLIdentifierImpl.class;
   }
 }

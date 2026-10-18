@@ -1,6 +1,6 @@
 package com.intellij.lang.jsgraphql.psi;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An entity that has an explicit type declaration assigned to it, e.g. {@code filter: UserFilter}.

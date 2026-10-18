@@ -8,7 +8,7 @@
 package com.intellij.lang.jsgraphql.psi;
 
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface GraphQLTypeScopeProvider extends GraphQLElement {
 

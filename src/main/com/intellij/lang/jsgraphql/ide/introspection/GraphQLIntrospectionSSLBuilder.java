@@ -2,15 +2,20 @@ package com.intellij.lang.jsgraphql.ide.introspection;
 
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLConfigCertificate;
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLConfigSecurity;
-import org.apache.http.conn.ssl.TrustAllStrategy;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.ssl.SSLContextBuilder;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
+import javax.net.ssl.KeyManager;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLEngine;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509ExtendedTrustManager;
+import javax.net.ssl.X509TrustManager;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
+import java.net.Socket;
+import java.net.http.HttpClient;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,6 +30,7 @@ import java.security.UnrecoverableKeyException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
@@ -35,7 +41,7 @@ public final class GraphQLIntrospectionSSLBuilder {
   private GraphQLIntrospectionSSLBuilder() {
   }
 
-  public static @NotNull KeyStore makeKeyStore(final Path certPath, final Path keyPath, final GraphQLConfigCertificate.Encoding format)
+  public static KeyStore makeKeyStore(final Path certPath, final Path keyPath, final GraphQLConfigCertificate.Encoding format)
     throws UnsupportedEncodingException {
     CertificateFactory certificateFactory;
     try {
@@ -113,7 +119,9 @@ public final class GraphQLIntrospectionSSLBuilder {
     return privateKey;
   }
 
-  public static void loadCustomSSLConfiguration(@Nullable GraphQLConfigSecurity sslConfig, @NotNull HttpClientBuilder builder)
+  public static void loadCustomSSLConfiguration(@Nullable GraphQLConfigSecurity sslConfig,
+                                                HttpClient.Builder builder,
+                                                boolean trustAllHosts)
     throws UnsupportedEncodingException, NoSuchAlgorithmException, KeyManagementException, KeyStoreException,
            UnrecoverableKeyException {
     if (sslConfig != null && sslConfig.getClientCertificate() != null && sslConfig.getClientCertificateKey() != null) {
@@ -125,12 +133,80 @@ public final class GraphQLIntrospectionSSLBuilder {
       GraphQLConfigCertificate.Encoding keyFormat = sslConfig.getClientCertificateKey().getFormat();
 
       KeyStore store = makeKeyStore(certPath, keyPath, keyFormat);
-      builder.setSSLContext(
-        new SSLContextBuilder()
-          .loadTrustMaterial(null, TrustAllStrategy.INSTANCE)
-          .loadKeyMaterial(store, null)
-          .build()
-      );
+      KeyManagerFactory keyManagerFactory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+      keyManagerFactory.init(store, null);
+
+      SSLContext sslContext = SSLContext.getInstance("TLS");
+      sslContext.init(keyManagerFactory.getKeyManagers(), new TrustManager[]{createTrustAllManager(trustAllHosts)}, null);
+      builder.sslContext(sslContext);
+    }
+  }
+
+  public static SSLContext createHostnameIgnoringSSLContext(KeyManager[] keyManagers, X509TrustManager trustManager)
+    throws NoSuchAlgorithmException, KeyManagementException {
+    SSLContext sslContext = SSLContext.getInstance("TLS");
+    sslContext.init(keyManagers, new TrustManager[]{new HostnameIgnoringTrustManager(trustManager)}, null);
+    return sslContext;
+  }
+
+  private static TrustManager createTrustAllManager(boolean trustAllHosts) {
+    X509TrustManager trustAll = new X509TrustManager() {
+      @Override
+      public void checkClientTrusted(X509Certificate[] chain, String authType) {
+      }
+
+      @Override
+      public void checkServerTrusted(X509Certificate[] chain, String authType) {
+      }
+
+      @Override
+      public X509Certificate[] getAcceptedIssuers() {
+        return new X509Certificate[0];
+      }
+    };
+    return trustAllHosts ? new HostnameIgnoringTrustManager(trustAll) : trustAll;
+  }
+
+  private static final class HostnameIgnoringTrustManager extends X509ExtendedTrustManager {
+    private final X509TrustManager myDelegate;
+
+    private HostnameIgnoringTrustManager(X509TrustManager delegate) {
+      myDelegate = delegate;
+    }
+
+    @Override
+    public void checkClientTrusted(X509Certificate[] chain, String authType, Socket socket) throws CertificateException {
+      myDelegate.checkClientTrusted(chain, authType);
+    }
+
+    @Override
+    public void checkServerTrusted(X509Certificate[] chain, String authType, Socket socket) throws CertificateException {
+      myDelegate.checkServerTrusted(chain, authType);
+    }
+
+    @Override
+    public void checkClientTrusted(X509Certificate[] chain, String authType, SSLEngine engine) throws CertificateException {
+      myDelegate.checkClientTrusted(chain, authType);
+    }
+
+    @Override
+    public void checkServerTrusted(X509Certificate[] chain, String authType, SSLEngine engine) throws CertificateException {
+      myDelegate.checkServerTrusted(chain, authType);
+    }
+
+    @Override
+    public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+      myDelegate.checkClientTrusted(chain, authType);
+    }
+
+    @Override
+    public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+      myDelegate.checkServerTrusted(chain, authType);
+    }
+
+    @Override
+    public X509Certificate[] getAcceptedIssuers() {
+      return myDelegate.getAcceptedIssuers();
     }
   }
 }

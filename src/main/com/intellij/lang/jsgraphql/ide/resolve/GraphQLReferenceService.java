@@ -41,27 +41,33 @@ import com.intellij.lang.jsgraphql.psi.impl.GraphQLReferenceMixin;
 import com.intellij.lang.jsgraphql.schema.GraphQLSchemaUtil;
 import com.intellij.lang.jsgraphql.schema.library.GraphQLBundledLibraryTypes;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import com.intellij.openapi.Disposable;
-import com.intellij.openapi.progress.ProgressManager;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Ref;
-import com.intellij.openapi.util.TextRange;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiNamedElement;
-import com.intellij.psi.PsiReference;
-import com.intellij.psi.PsiReferenceBase;
-import com.intellij.psi.impl.AnyPsiChangeListener;
-import com.intellij.psi.impl.PsiManagerImpl;
-import com.intellij.psi.impl.source.tree.LeafPsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.annotation.component.ComponentScope;
+import consulo.annotation.component.ServiceAPI;
+import consulo.annotation.component.ServiceImpl;
+import consulo.application.progress.ProgressManager;
+import consulo.disposer.Disposable;
+import consulo.document.util.TextRange;
+import consulo.language.impl.psi.LeafPsiElement;
+import consulo.language.psi.AnyPsiChangeListener;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiNamedElement;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.PsiReferenceBase;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.project.Project;
+import consulo.util.lang.ref.Ref;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 
+@ServiceAPI(ComponentScope.PROJECT)
+@ServiceImpl
+@Singleton
 public class GraphQLReferenceService implements Disposable {
 
   private final Map<String, PsiReference> logicalTypeNameToReference = Maps.newConcurrentMap();
@@ -79,19 +85,20 @@ public class GraphQLReferenceService implements Disposable {
     }
 
     @Override
-    public Object @NotNull [] getVariants() {
+    public Object[] getVariants() {
       return PsiReference.EMPTY_ARRAY;
     }
   };
 
-  public static GraphQLReferenceService getService(@NotNull Project project) {
-    return project.getService(GraphQLReferenceService.class);
+  public static GraphQLReferenceService getService(Project project) {
+    return project.getInstance(GraphQLReferenceService.class);
   }
 
-  public GraphQLReferenceService(final @NotNull Project project) {
+  @Inject
+  public GraphQLReferenceService(final Project project) {
     myPsiSearchHelper = GraphQLPsiSearchHelper.getInstance(project);
 
-    project.getMessageBus().connect(this).subscribe(PsiManagerImpl.ANY_PSI_CHANGE_TOPIC, new AnyPsiChangeListener() {
+    project.getMessageBus().connect(this).subscribe(AnyPsiChangeListener.class, new AnyPsiChangeListener() {
       @Override
       public void beforePsiChanged(boolean isPhysical) {
         // clear the cache on each PSI change
@@ -100,7 +107,7 @@ public class GraphQLReferenceService implements Disposable {
     });
   }
 
-  public @Nullable PsiElement resolveReference(@NotNull GraphQLReferenceMixin element) {
+  public @Nullable PsiElement resolveReference(GraphQLReferenceMixin element) {
     PsiReference reference = innerResolveReference(element);
     return reference != null ? reference.resolve() : null;
   }
@@ -136,7 +143,7 @@ public class GraphQLReferenceService implements Disposable {
     return null;
   }
 
-  private @Nullable PsiReference resolveFieldDefinition(@NotNull GraphQLReferenceMixin element, @NotNull GraphQLFieldDefinition fieldDefinition) {
+  private @Nullable PsiReference resolveFieldDefinition(GraphQLReferenceMixin element, GraphQLFieldDefinition fieldDefinition) {
     final String name = fieldDefinition.getName();
     if (name != null) {
       final GraphQLTypeSystemDefinition typeSystemDefinition =
@@ -168,7 +175,7 @@ public class GraphQLReferenceService implements Disposable {
     return null;
   }
 
-  private @Nullable PsiReference resolveArgument(@NotNull GraphQLReferenceMixin element) {
+  private @Nullable PsiReference resolveArgument(GraphQLReferenceMixin element) {
     final String name = element.getName();
     if (name != null) {
       final GraphQLDirectiveImpl directive = PsiTreeUtil.getParentOfType(element, GraphQLDirectiveImpl.class);
@@ -218,14 +225,13 @@ public class GraphQLReferenceService implements Disposable {
     return null;
   }
 
-  @NotNull
-  PsiReference createInputValueDefinitionReference(@NotNull GraphQLReferenceMixin element,
-                                                   @NotNull GraphQLInputValueDefinition inputValueDefinition) {
+  PsiReference createInputValueDefinitionReference(GraphQLReferenceMixin element,
+                                                   GraphQLInputValueDefinition inputValueDefinition) {
     return createReference(element, inputValueDefinition.getNameIdentifier());
   }
 
   @Nullable
-  PsiReference resolveFieldReference(@NotNull GraphQLReferenceMixin element, @NotNull GraphQLField field) {
+  PsiReference resolveFieldReference(GraphQLReferenceMixin element, GraphQLField field) {
     final String name = element.getName();
     Ref<PsiReference> reference = new Ref<>();
     if (name != null) {
@@ -234,7 +240,7 @@ public class GraphQLReferenceService implements Disposable {
         GraphQLResolveUtil.processFilesInLibrary(GraphQLBundledLibraryTypes.SPECIFICATION, element, file -> {
           file.accept(new GraphQLRecursiveVisitor() {
             @Override
-            public void visitElement(@NotNull GraphQLElement schemaElement) {
+            public void visitElement(GraphQLElement schemaElement) {
               // TODO: [vepanimas] rework to use com.intellij.psi.PsiElement.processDeclarations or something similar,
               //  now it traverses the whole tree including comments, punctuation, arguments and so on,
               //  but we actually expect only field declarations in two predefined object types
@@ -292,8 +298,8 @@ public class GraphQLReferenceService implements Disposable {
     return reference.get();
   }
 
-  private @NotNull PsiReferenceBase<GraphQLReferenceMixin> createReference(@NotNull GraphQLReferenceMixin fromElement,
-                                                                           @NotNull PsiElement resolvedElement) {
+  private PsiReferenceBase<GraphQLReferenceMixin> createReference(GraphQLReferenceMixin fromElement,
+                                                                           PsiElement resolvedElement) {
     return new PsiReferenceBase<>(fromElement, TextRange.from(0, fromElement.getTextLength())) {
       @Override
       public PsiElement resolve() {
@@ -301,7 +307,7 @@ public class GraphQLReferenceService implements Disposable {
       }
 
       @Override
-      public Object @NotNull [] getVariants() {
+      public Object[] getVariants() {
         return PsiReference.EMPTY_ARRAY;
       }
     };
@@ -309,7 +315,7 @@ public class GraphQLReferenceService implements Disposable {
 
 
   @Nullable
-  PsiReference resolveTypeName(@NotNull GraphQLReferenceMixin element) {
+  PsiReference resolveTypeName(GraphQLReferenceMixin element) {
     final String logicalTypeName = GraphQLPsiUtil.getPhysicalFileName(element.getContainingFile()) + ":" + element.getName();
     // intentionally not using computeIfAbsent here to avoid locking during long-running write actions
     // it's better to compute multiple times in certain rare cases than blocking
@@ -326,14 +332,14 @@ public class GraphQLReferenceService implements Disposable {
   }
 
   @Nullable
-  PsiReference resolveFragmentDefinition(@NotNull GraphQLReferenceMixin element) {
+  PsiReference resolveFragmentDefinition(GraphQLReferenceMixin element) {
     return resolveUsingIndex(element,
                              psiNamedElement -> psiNamedElement instanceof GraphQLIdentifier &&
                                                 psiNamedElement.getParent() instanceof GraphQLFragmentDefinition
     );
   }
 
-  private @Nullable PsiReference resolveObjectField(@NotNull GraphQLReferenceMixin element, @NotNull GraphQLObjectField field) {
+  private @Nullable PsiReference resolveObjectField(GraphQLReferenceMixin element, GraphQLObjectField field) {
     final String name = element.getName();
     if (name != null) {
       final GraphQLTypeScopeProvider fieldTypeScopeProvider = PsiTreeUtil.getParentOfType(field, GraphQLTypeScopeProvider.class);
@@ -357,7 +363,7 @@ public class GraphQLReferenceService implements Disposable {
     return null;
   }
 
-  private @Nullable PsiReference resolveEnumValue(@NotNull GraphQLReferenceMixin element) {
+  private @Nullable PsiReference resolveEnumValue(GraphQLReferenceMixin element) {
     final String name = element.getName();
     if (name != null) {
       final GraphQLTypeScopeProvider enumTypeScopeProvider = PsiTreeUtil.getParentOfType(element, GraphQLTypeScopeProvider.class);
@@ -386,8 +392,8 @@ public class GraphQLReferenceService implements Disposable {
       psiNamedElement instanceof GraphQLIdentifier && psiNamedElement.getParent() instanceof GraphQLDirectiveDefinition);
   }
 
-  private @Nullable PsiReference resolveUsingIndex(@NotNull GraphQLReferenceMixin element,
-                                                   @NotNull Predicate<? super PsiNamedElement> predicate) {
+  private @Nullable PsiReference resolveUsingIndex(GraphQLReferenceMixin element,
+                                                   Predicate<? super PsiNamedElement> predicate) {
     final String name = element.getName();
     Ref<PsiReference> reference = new Ref<>();
     if (name != null) {
@@ -401,7 +407,7 @@ public class GraphQLReferenceService implements Disposable {
             }
 
             @Override
-            public @NotNull Object @NotNull [] getVariants() {
+            public Object[] getVariants() {
               return PsiReference.EMPTY_ARRAY;
             }
           });

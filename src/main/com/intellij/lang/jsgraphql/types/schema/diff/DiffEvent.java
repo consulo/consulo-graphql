@@ -19,7 +19,7 @@ package com.intellij.lang.jsgraphql.types.schema.diff;
 
 import com.intellij.lang.jsgraphql.types.PublicApi;
 import com.intellij.lang.jsgraphql.types.language.TypeKind;
-import com.intellij.util.containers.ContainerUtil;
+import consulo.util.collection.ContainerUtil;
 
 import java.util.ArrayList;
 import java.util.List;

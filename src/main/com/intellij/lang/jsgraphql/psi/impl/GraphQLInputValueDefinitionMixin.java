@@ -7,18 +7,17 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
+import consulo.language.ast.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLInputValueDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeScopeProvider;
 import com.intellij.lang.jsgraphql.schema.GraphQLSchemaUtil;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GraphQLInputValueDefinitionMixin extends GraphQLNamedElementImpl
   implements GraphQLInputValueDefinition, GraphQLTypeScopeProvider {
 
-  public GraphQLInputValueDefinitionMixin(@NotNull ASTNode node) {
+  public GraphQLInputValueDefinitionMixin(ASTNode node) {
     super(node);
   }
 

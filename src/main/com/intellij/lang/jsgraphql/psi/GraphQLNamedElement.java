@@ -7,8 +7,8 @@
  */
 package com.intellij.lang.jsgraphql.psi;
 
-import com.intellij.psi.PsiNameIdentifierOwner;
-import org.jetbrains.annotations.Nullable;
+import consulo.language.psi.PsiNameIdentifierOwner;
+import org.jspecify.annotations.Nullable;
 
 public interface GraphQLNamedElement extends PsiNameIdentifierOwner, GraphQLElement {
   @Nullable

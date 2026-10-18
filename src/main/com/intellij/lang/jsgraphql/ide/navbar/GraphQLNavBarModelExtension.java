@@ -7,8 +7,6 @@
  */
 package com.intellij.lang.jsgraphql.ide.navbar;
 
-import com.intellij.ide.navigationToolbar.StructureAwareNavBarModelExtension;
-import com.intellij.lang.Language;
 import com.intellij.lang.jsgraphql.GraphQLLanguage;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgumentsDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLElement;
@@ -22,35 +20,41 @@ import com.intellij.lang.jsgraphql.psi.GraphQLSelectionSetOperationDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeCondition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypeNameDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLTypedOperationDefinition;
-import com.intellij.openapi.actionSystem.DataMap;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiNameIdentifierOwner;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import javax.swing.Icon;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.dataContext.DataContext;
+import consulo.language.Language;
+import consulo.language.editor.ui.navigationBar.StructureAwareNavBarModelExtension;
+import consulo.language.icon.IconDescriptorUpdaters;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiNameIdentifierOwner;
+import consulo.ui.image.Image;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Adds GraphQL structure elements (operations, fragments, types, fields, ...) to the navigation bar.
  *
  * @see com.intellij.lang.jsgraphql.ide.structureView.GraphQLStructureViewTreeElement
  */
-final class GraphQLNavBarModelExtension extends StructureAwareNavBarModelExtension {
+@ExtensionImpl
+public final class GraphQLNavBarModelExtension extends StructureAwareNavBarModelExtension {
   @Override
-  protected @NotNull Language getLanguage() {
+  protected Language getLanguage() {
     return GraphQLLanguage.INSTANCE;
   }
 
   @Override
-  public @Nullable Icon getIcon(Object object) {
+  @RequiredReadAction
+  public @Nullable Image getIcon(Object object) {
     if (object instanceof GraphQLElement element) {
-      return element.getIcon(0);
+      return IconDescriptorUpdaters.getIcon(element, 0);
     }
     return null;
   }
 
   @SuppressWarnings("HardCodedStringLiteral")
   @Override
+  @RequiredReadAction
   public @Nullable String getPresentableText(Object object) {
     if (!(object instanceof GraphQLElement)) return null;
 
@@ -100,14 +104,25 @@ final class GraphQLNavBarModelExtension extends StructureAwareNavBarModelExtensi
   }
 
   @Override
-  public @Nullable PsiElement getLeafElement(@NotNull DataMap dataProvider) {
-    PsiElement leafElement = super.getLeafElement(dataProvider);
+  @RequiredReadAction
+  public @Nullable PsiElement getLeafElement(DataContext dataContext) {
+    PsiElement leafElement = super.getLeafElement(dataContext);
     if (leafElement instanceof GraphQLFieldsDefinition) {
       return leafElement.getParent();
     }
     if (leafElement instanceof GraphQLArgumentsDefinition) {
       return leafElement.getParent();
     }
-    return leafElement;
+    PsiElement element = leafElement;
+    while (element instanceof GraphQLElement && !(element instanceof GraphQLFile) && getPresentableText(element) == null) {
+      element = element.getParent();
+    }
+    if (element instanceof GraphQLFile) {
+      return null;
+    }
+    if (element != leafElement && element instanceof PsiNameIdentifierOwner owner && owner.getNameIdentifier() != null) {
+      return owner.getNameIdentifier();
+    }
+    return element;
   }
 }

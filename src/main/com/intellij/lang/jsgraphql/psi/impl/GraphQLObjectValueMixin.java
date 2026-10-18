@@ -7,7 +7,7 @@
  */
 package com.intellij.lang.jsgraphql.psi.impl;
 
-import com.intellij.lang.ASTNode;
+import consulo.language.ast.ASTNode;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgument;
 import com.intellij.lang.jsgraphql.psi.GraphQLArrayValue;
 import com.intellij.lang.jsgraphql.psi.GraphQLDefaultValue;
@@ -19,17 +19,17 @@ import com.intellij.lang.jsgraphql.schema.GraphQLSchemaUtil;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLInputFieldsContainer;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLInputObjectField;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.util.PsiTreeUtil;
-import org.jetbrains.annotations.NotNull;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.util.PsiTreeUtil;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GraphQLObjectValueMixin extends GraphQLValueImpl implements GraphQLObjectValue, GraphQLTypeScopeProvider {
-  public GraphQLObjectValueMixin(@NotNull ASTNode node) {
+  public GraphQLObjectValueMixin(ASTNode node) {
     super(node);
   }
 
   @Override
-  public GraphQLType getTypeScope() {
+  public @Nullable GraphQLType getTypeScope() {
     PsiElement parent = getParent();
     if (parent instanceof GraphQLArgument argument) {
       // this object value is an argument value, so the type scope is defined by the argument type

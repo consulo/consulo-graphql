@@ -1,19 +1,20 @@
 package com.intellij.lang.jsgraphql.ide.editor;
 
-import com.intellij.codeInsight.AutoPopupController;
-import com.intellij.codeInsight.editorActions.TypedHandlerDelegate;
 import com.intellij.lang.jsgraphql.psi.GraphQLArguments;
 import com.intellij.lang.jsgraphql.psi.GraphQLFile;
 import com.intellij.lang.jsgraphql.psi.GraphQLObjectValue;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.project.Project;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import org.jetbrains.annotations.NotNull;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.codeEditor.Editor;
+import consulo.language.editor.AutoPopupController;
+import consulo.language.editor.action.TypedHandlerDelegate;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.project.Project;
 
+@ExtensionImpl
 public final class GraphQLTypedHandlerDelegate extends TypedHandlerDelegate {
   @Override
-  public @NotNull Result checkAutoPopup(char charTyped, @NotNull Project project, @NotNull Editor editor, @NotNull PsiFile file) {
+  public Result checkAutoPopup(char charTyped, Project project, Editor editor, PsiFile file) {
     if (!(file instanceof GraphQLFile)) {
       return super.checkAutoPopup(charTyped, project, editor, file);
     }

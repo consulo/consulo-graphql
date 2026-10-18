@@ -43,7 +43,7 @@ import com.intellij.lang.jsgraphql.types.schema.idl.errors.NonUniqueArgumentErro
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.NonUniqueDirectiveError;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.NonUniqueNameError;
 import com.intellij.lang.jsgraphql.types.schema.idl.errors.SchemaProblem;
-import com.intellij.util.containers.ContainerUtil;
+import consulo.util.collection.ContainerUtil;
 
 import java.util.ArrayList;
 import java.util.Collection;

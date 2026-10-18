@@ -25,9 +25,8 @@ import com.intellij.lang.jsgraphql.types.GraphqlErrorHelper;
 import com.intellij.lang.jsgraphql.types.PublicApi;
 import com.intellij.lang.jsgraphql.types.language.Node;
 import com.intellij.lang.jsgraphql.types.language.SourceLocation;
-import com.intellij.util.ObjectUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import consulo.util.lang.ObjectUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -109,7 +108,7 @@ public class ValidationError implements GraphQLError {
 
   @Override
   public @Nullable Class<? extends GraphQLInspection> getInspectionClass() {
-    return ObjectUtils.coalesce(inspectionClass, GraphQLError.super.getInspectionClass());
+    return ObjectUtil.coalesce(inspectionClass, GraphQLError.super.getInspectionClass());
   }
 
   @Override
@@ -184,7 +183,7 @@ public class ValidationError implements GraphQLError {
       return this;
     }
 
-    public Builder inspectionClass(@NotNull Class<? extends GraphQLInspection> inspectionClass) {
+    public Builder inspectionClass(Class<? extends GraphQLInspection> inspectionClass) {
       this.inspectionClass = inspectionClass;
       return this;
     }

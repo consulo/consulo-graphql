@@ -7,19 +7,19 @@
  */
 package com.intellij.lang.jsgraphql.ide.validation;
 
-import com.intellij.codeInsight.daemon.impl.quickfix.RenameElementFix;
-import com.intellij.codeInspection.InspectionManager;
-import com.intellij.codeInspection.LocalQuickFix;
-import com.intellij.codeInspection.ProblemDescriptor;
-import com.intellij.codeInspection.ProblemHighlightType;
-import com.intellij.lang.annotation.AnnotationHolder;
-import com.intellij.lang.annotation.Annotator;
-import com.intellij.lang.jsgraphql.GraphQLBundle;
+import consulo.language.editor.inspection.scheme.InspectionManager;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.inspection.ProblemHighlightType;
+import consulo.language.editor.annotation.AnnotationHolder;
+import consulo.language.editor.annotation.Annotator;
 import com.intellij.lang.jsgraphql.ide.config.GraphQLConfigProvider;
 import com.intellij.lang.jsgraphql.ide.resolve.GraphQLResolveUtil;
 import com.intellij.lang.jsgraphql.ide.validation.fixes.GraphQLMissingTypeFix;
+import com.intellij.lang.jsgraphql.ide.validation.fixes.GraphQLRenameElementFix;
 import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLInspection;
 import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLUnresolvedReferenceInspection;
+import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgument;
 import com.intellij.lang.jsgraphql.psi.GraphQLArgumentsDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLDirective;
@@ -41,20 +41,18 @@ import com.intellij.lang.jsgraphql.types.schema.GraphQLInputObjectField;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLInterfaceType;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLObjectType;
 import com.intellij.lang.jsgraphql.types.schema.GraphQLType;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Pair;
-import com.intellij.openapi.util.registry.Registry;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiNamedElement;
-import com.intellij.psi.PsiReference;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.util.ObjectUtils;
-import com.intellij.util.containers.ContainerUtil;
-import com.intellij.util.text.EditDistance;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
+import consulo.util.lang.Pair;
+import consulo.application.util.registry.Registry;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiNamedElement;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.util.collection.ContainerUtil;
+import consulo.util.lang.ObjectUtil;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -67,7 +65,7 @@ import static com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLInsp
 public final class GraphQLValidationAnnotator implements Annotator {
 
   @Override
-  public void annotate(@NotNull PsiElement psiElement, @NotNull AnnotationHolder annotationHolder) {
+  public void annotate(PsiElement psiElement, AnnotationHolder annotationHolder) {
     Project project = psiElement.getProject();
     PsiFile file = annotationHolder.getCurrentAnnotationSession().getFile();
     if (GraphQLInspection.isEditorInspectionHighlightingDisabled(project, file) ||
@@ -76,7 +74,7 @@ public final class GraphQLValidationAnnotator implements Annotator {
     }
 
     GraphQLSchemaInfo schemaInfo = GraphQLSchemaProvider.getInstance(project).getSchemaInfo(psiElement);
-    if (schemaInfo.isTooComplex() && !Registry.is("graphql.error.validation.for.complex.schemas")) {
+    if (schemaInfo.isTooComplex() && !Registry.is("graphql.error.validation.for.complex.schemas", true)) {
       return;
     }
 
@@ -96,31 +94,31 @@ public final class GraphQLValidationAnnotator implements Annotator {
     }
   }
 
-  private static void checkEnumValues(GraphQLEnumValue psiElement, @NotNull AnnotationHolder annotationHolder) {
+  private static void checkEnumValues(GraphQLEnumValue psiElement, AnnotationHolder annotationHolder) {
     final GraphQLIdentifier nameIdentifier = psiElement.getNameIdentifier();
     final String enumValueName = nameIdentifier.getText();
     if ("true".equals(enumValueName) || "false".equals(enumValueName) || "null".equals(enumValueName)) {
       createAnnotation(
         annotationHolder,
         nameIdentifier,
-        GraphQLBundle.message("graphql.validation.enum.values.can.not.be.named.0", enumValueName)
+        GraphQLLocalize.graphqlValidationEnumValuesCanNotBeNamed0(enumValueName).get()
       );
     }
   }
 
-  private static void checkDirectiveLocation(@NotNull PsiElement psiElement, @NotNull AnnotationHolder annotationHolder) {
+  private static void checkDirectiveLocation(PsiElement psiElement, AnnotationHolder annotationHolder) {
     final PsiReference reference = psiElement.getReference();
     if (reference != null && reference.resolve() != null) {
       return;
     }
 
     createAnnotation(
-      annotationHolder, psiElement, GraphQLBundle.message("graphql.validation.unknown.directive.location.0", psiElement.getText()),
+      annotationHolder, psiElement, GraphQLLocalize.graphqlValidationUnknownDirectiveLocation0(psiElement.getText()).get(),
       GraphQLUnresolvedReferenceInspection.class, builder -> builder.highlightType(ProblemHighlightType.LIKE_UNKNOWN_SYMBOL)
     );
   }
 
-  private static void checkIdentifierReferences(@NotNull PsiElement element, @NotNull AnnotationHolder annotationHolder) {
+  private static void checkIdentifierReferences(PsiElement element, AnnotationHolder annotationHolder) {
     Project project = element.getProject();
 
     final PsiReference reference = element.getReference();
@@ -144,62 +142,62 @@ public final class GraphQLValidationAnnotator implements Annotator {
     // fixes to automatically rename misspelled identifiers
     final List<LocalQuickFix> fixes = new ArrayList<>();
     Consumer<List<String>> createFixes = (List<String> suggestions) ->
-      suggestions.forEach(suggestion -> fixes.add(new RenameElementFix((PsiNamedElement)element, suggestion)));
+      suggestions.forEach(suggestion -> fixes.add(new GraphQLRenameElementFix((PsiNamedElement)element, suggestion)));
 
     if (parent instanceof GraphQLField) {
-      message = GraphQLBundle.message("graphql.validation.unknown.field.0", element.getText());
+      message = GraphQLLocalize.graphqlValidationUnknownField0(element.getText()).get();
       if (typeScope != null) {
         String definitionType = "";
         if (typeScope instanceof GraphQLObjectType) {
-          definitionType = GraphQLBundle.message("graphql.validation.object.type");
+          definitionType = GraphQLLocalize.graphqlValidationObjectType().get();
         }
         else if (typeScope instanceof GraphQLInterfaceType) {
-          definitionType = GraphQLBundle.message("graphql.validation.interface.type");
+          definitionType = GraphQLLocalize.graphqlValidationInterfaceType().get();
         }
         if (!definitionType.isEmpty()) {
           definitionType += " ";
         }
-        message += " " + GraphQLBundle.message("graphql.validation.on.0.type.1", definitionType, GraphQLSchemaUtil.getTypeName(typeScope));
+        message += " " + GraphQLLocalize.graphqlValidationOn0Type1(definitionType, GraphQLSchemaUtil.getTypeName(typeScope)).get();
         final List<String> suggestions = getFieldNameSuggestions(element.getText(), typeScope);
         if (suggestions != null && !suggestions.isEmpty()) {
-          message += GraphQLBundle.message("graphql.validation.did.you.mean.0", formatSuggestions(suggestions));
+          message += GraphQLLocalize.graphqlValidationDidYouMean0(formatSuggestions(suggestions)).get();
           createFixes.accept(suggestions);
         }
       }
       else {
         // no type info available from the parent
-        message += GraphQLBundle.message("graphql.validation.parent.selection.or.operation.does.not.resolve.to.a.valid.schema.type");
+        message += GraphQLLocalize.graphqlValidationParentSelectionOrOperationDoesNotResolveToAValidSchemaType().get();
       }
     }
     else if (parent instanceof GraphQLFragmentSpread) {
-      message = GraphQLBundle.message("graphql.validation.unknown.fragment.spread.0", element.getText());
+      message = GraphQLLocalize.graphqlValidationUnknownFragmentSpread0(element.getText()).get();
     }
     else if (parent instanceof GraphQLArgument) {
-      message = GraphQLBundle.message("graphql.validation.unknown.argument.0", element.getText());
+      message = GraphQLLocalize.graphqlValidationUnknownArgument0(element.getText()).get();
       if (typeScope != null) {
         final List<String> suggestions = getArgumentNameSuggestions(element);
         if (!suggestions.isEmpty()) {
-          message += GraphQLBundle.message("graphql.validation.did.you.mean.0", formatSuggestions(suggestions));
+          message += GraphQLLocalize.graphqlValidationDidYouMean0(formatSuggestions(suggestions)).get();
           createFixes.accept(suggestions);
         }
       }
     }
     else if (parent instanceof GraphQLDirective) {
-      message = GraphQLBundle.message("graphql.validation.unknown.directive.0", element.getText());
+      message = GraphQLLocalize.graphqlValidationUnknownDirective0(element.getText()).get();
     }
     else if (parent instanceof GraphQLObjectField) {
-      message = GraphQLBundle.message("graphql.validation.unknown.field.0", element.getText());
+      message = GraphQLLocalize.graphqlValidationUnknownField0(element.getText()).get();
       if (typeScope != null) {
-        message += " " + GraphQLBundle.message("graphql.validation.on.input.type.0", GraphQLSchemaUtil.getTypeName(typeScope));
+        message += " " + GraphQLLocalize.graphqlValidationOnInputType0(GraphQLSchemaUtil.getTypeName(typeScope)).get();
         final List<String> suggestions = getFieldNameSuggestions(element.getText(), typeScope);
         if (suggestions != null && !suggestions.isEmpty()) {
-          message += GraphQLBundle.message("graphql.validation.did.you.mean.0", formatSuggestions(suggestions));
+          message += GraphQLLocalize.graphqlValidationDidYouMean0(formatSuggestions(suggestions)).get();
           createFixes.accept(suggestions);
         }
       }
     }
     else if (parent instanceof GraphQLTypeName) {
-      message = GraphQLBundle.message("graphql.validation.unknown.type.0", element.getText());
+      message = GraphQLLocalize.graphqlValidationUnknownType0(element.getText()).get();
       fixes.addAll(GraphQLMissingTypeFix.getApplicableFixes((GraphQLIdentifier)element));
     }
 
@@ -213,14 +211,11 @@ public final class GraphQLValidationAnnotator implements Annotator {
 
       if (!fixes.isEmpty()) {
         final InspectionManager inspectionManager = InspectionManager.getInstance(project);
-        final ProblemDescriptor problemDescriptor = inspectionManager.createProblemDescriptor(
-          element,
-          element,
-          finalMessage,
-          ProblemHighlightType.LIKE_UNKNOWN_SYMBOL,
-          true,
-          LocalQuickFix.EMPTY_ARRAY
-        );
+        final ProblemDescriptor problemDescriptor = inspectionManager.newProblemDescriptor(LocalizeValue.of(finalMessage))
+          .range(element, element)
+          .highlightType(ProblemHighlightType.LIKE_UNKNOWN_SYMBOL)
+          .onTheFly(true)
+          .create();
         for (LocalQuickFix fix : fixes) {
           builder = builder.newLocalQuickFix(fix, problemDescriptor).registerFix();
         }
@@ -232,7 +227,7 @@ public final class GraphQLValidationAnnotator implements Annotator {
 
   private static List<String> getArgumentNameSuggestions(PsiElement argument) {
     final GraphQLField field = PsiTreeUtil.getParentOfType(argument, GraphQLField.class);
-    final GraphQLFieldDefinition fieldDefinition = ObjectUtils.tryCast(GraphQLResolveUtil.resolve(field), GraphQLFieldDefinition.class);
+    final GraphQLFieldDefinition fieldDefinition = ObjectUtil.tryCast(GraphQLResolveUtil.resolve(field), GraphQLFieldDefinition.class);
     if (fieldDefinition != null) {
       final GraphQLArgumentsDefinition argumentsDefinition = fieldDefinition.getArgumentsDefinition();
       if (argumentsDefinition != null) {
@@ -263,22 +258,62 @@ public final class GraphQLValidationAnnotator implements Annotator {
     return Collections.emptyList();
   }
 
-  private static @NotNull List<String> getSuggestions(@Nullable String text, @NotNull List<String> candidates) {
+  private static List<String> getSuggestions(@Nullable String text, List<String> candidates) {
     if (text == null) return Collections.emptyList();
 
     return candidates.stream()
       .filter(s -> !text.equals(s))
-      .map(suggestion -> new Pair<>(suggestion, EditDistance.optimalAlignment(text, suggestion, false)))
+      .map(suggestion -> new Pair<>(suggestion, optimalAlignment(text, suggestion, false)))
       .filter(p -> p.second <= 2)
       .sorted(Comparator.comparingInt(p -> p.second))
       .map(p -> p.first).collect(Collectors.toList());
   }
 
-  private static String formatSuggestions(List<String> suggestions) {
+  private static @Nullable String formatSuggestions(@Nullable List<String> suggestions) {
     if (suggestions != null && !suggestions.isEmpty()) {
-      String suggestionDelimiter = GraphQLBundle.message("graphql.validation.field.name.suggestion.delimiter");
+      String suggestionDelimiter = GraphQLLocalize.graphqlValidationFieldNameSuggestionDelimiter().get();
       return "\"" + String.join("\"" + suggestionDelimiter + " \"", suggestions) + "\"";
     }
     return null;
+  }
+
+  private static int optimalAlignment(CharSequence str1, CharSequence str2, boolean caseSensitive) {
+    if (str1.length() > str2.length()) {
+      CharSequence tmp = str1;
+      str1 = str2;
+      str2 = tmp;
+    }
+    final int length1 = str1.length();
+    final int length2 = str2.length();
+    if (length1 == 0) {
+      return length2;
+    }
+    int[] v0 = new int[length1 + 1];
+    int[] v1 = new int[length1 + 1];
+    int[] v2 = new int[length1 + 1];
+    for (int i = 1; i <= length1; i++) v1[i] = i;
+    for (int j = 0; j < length2; j++) {
+      v2[0] = j + 1;
+
+      for (int i = 0; i < length1; i++) {
+        final int cost = equalChars(str1.charAt(i), str2.charAt(j), caseSensitive) ? 0 : 1;
+        v2[i + 1] = Math.min(Math.min(v2[i] + 1, v1[i + 1] + 1), v1[i] + cost);
+
+        if (i > 0 && j > 0 &&
+            equalChars(str2.charAt(j), str1.charAt(i - 1), caseSensitive) && equalChars(str1.charAt(i), str2.charAt(j - 1), caseSensitive)) {
+          v2[i + 1] = Math.min(v2[i + 1], v0[i - 1] + cost);
+        }
+      }
+      int[] temp = v0;
+      v0 = v1;
+      v1 = v2;
+      v2 = temp;
+    }
+
+    return v1[length1];
+  }
+
+  private static boolean equalChars(char c1, char c2, boolean caseSensitive) {
+    return caseSensitive ? c1 == c2 : Character.toLowerCase(c1) == Character.toLowerCase(c2);
   }
 }

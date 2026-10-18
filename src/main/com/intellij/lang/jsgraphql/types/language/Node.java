@@ -21,8 +21,6 @@ package com.intellij.lang.jsgraphql.types.language;
 import com.intellij.lang.jsgraphql.types.PublicApi;
 import com.intellij.lang.jsgraphql.types.util.TraversalControl;
 import com.intellij.lang.jsgraphql.types.util.TraverserContext;
-import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
 import java.util.List;
@@ -127,11 +125,8 @@ public interface Node<T extends Node> extends Serializable {
    */
   TraversalControl accept(TraverserContext<Node> context, NodeVisitor visitor);
 
-  @NotNull
-  @ApiStatus.Internal
   List<Node> getSourceNodes();
 
-  @ApiStatus.Internal
   default boolean isComposite() {
     return !getSourceNodes().isEmpty();
   }

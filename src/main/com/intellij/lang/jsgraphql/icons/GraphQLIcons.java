@@ -7,44 +7,43 @@
  */
 package com.intellij.lang.jsgraphql.icons;
 
-import com.intellij.icons.AllIcons;
-import com.intellij.lang.jsgraphql.GraphqlIcons;
-import com.intellij.ui.LayeredIcon;
-
-import javax.swing.Icon;
+import com.intellij.lang.jsgraphql.icon.GraphQLIconGroup;
+import consulo.platform.base.icon.PlatformIconGroup;
+import consulo.ui.image.Image;
+import consulo.ui.image.ImageEffects;
 
 public final class GraphQLIcons {
-  public static final Icon FILE = AllIcons.FileTypes.Graphql;
+  public static final Image FILE = GraphQLIconGroup.graphql();
 
   public static final class Logos {
-    public static final Icon GraphQL = FILE;
-    public static final Icon Relay = GraphqlIcons.Relay;
-    public static final Icon Apollo = GraphqlIcons.Apollo;
+    public static final Image GraphQL = FILE;
+    public static final Image Relay = GraphQLIconGroup.relay();
+    public static final Image Apollo = GraphQLIconGroup.apollo();
   }
 
   public static final class Files {
-    public static final Icon GraphQL = FILE;
-    public static final Icon GraphQLConfig = GraphqlIcons.GraphqlConfig;
-    public static final Icon GraphQLSchema = GraphqlIcons.GraphqlSchema;
-    public static final Icon GraphQLScratch = LayeredIcon.layeredIcon(() -> new Icon[]{GraphQL, AllIcons.Actions.Scratch});
+    public static final Image GraphQL = FILE;
+    public static final Image GraphQLConfig = GraphQLIconGroup.graphql_config();
+    public static final Image GraphQLSchema = GraphQLIconGroup.graphql_schema();
+    public static final Image GraphQLScratch = ImageEffects.layered(GraphQL, PlatformIconGroup.actionsScratch());
   }
 
   public static final class UI {
-    public static final Icon GraphQLToolWindow = GraphqlIcons.GraphqlToolWindow;
-    public static final Icon GraphQLVariables = GraphqlIcons.Variable;
-    public static final Icon GraphQLNode = GraphqlIcons.GraphqlNode;
+    public static final Image GraphQLToolWindow = GraphQLIconGroup.graphql_tool_window();
+    public static final Image GraphQLVariables = GraphQLIconGroup.variable();
+    public static final Image GraphQLNode = GraphQLIconGroup.graphql_node();
   }
 
   public static final class Schema {
-    public static final Icon Field = GraphqlIcons.Field;
-    public static final Icon Scalar = GraphqlIcons.Scalar;
-    public static final Icon Enum = GraphqlIcons.Enum;
-    public static final Icon Type = GraphqlIcons.Type;
-    public static final Icon Interface = GraphqlIcons.Interface;
-    public static final Icon Query = GraphqlIcons.Query;
-    public static final Icon Attribute = GraphqlIcons.Attribute;
-    public static final Icon Subscription = GraphqlIcons.Subscription;
-    public static final Icon Mutation = GraphqlIcons.Mutation;
-    public static final Icon Fragment = GraphqlIcons.Fragment;
+    public static final Image Field = GraphQLIconGroup.field();
+    public static final Image Scalar = GraphQLIconGroup.scalar();
+    public static final Image Enum = GraphQLIconGroup.enum_type();
+    public static final Image Type = GraphQLIconGroup.type();
+    public static final Image Interface = GraphQLIconGroup.interface_type();
+    public static final Image Query = GraphQLIconGroup.query();
+    public static final Image Attribute = GraphQLIconGroup.attribute();
+    public static final Image Subscription = GraphQLIconGroup.subscription();
+    public static final Image Mutation = GraphQLIconGroup.mutation();
+    public static final Image Fragment = GraphQLIconGroup.fragment();
   }
 }

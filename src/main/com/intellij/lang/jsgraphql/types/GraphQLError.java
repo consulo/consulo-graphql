@@ -22,8 +22,7 @@ import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLInspection;
 import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLSchemaValidationInspection;
 import com.intellij.lang.jsgraphql.types.language.Node;
 import com.intellij.lang.jsgraphql.types.language.SourceLocation;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.Serializable;
 import java.util.Collections;
@@ -94,7 +93,7 @@ public interface GraphQLError extends Serializable {
     return null;
   }
 
-  default @NotNull List<Node> getReferences() {
+  default List<Node> getReferences() {
     return Collections.emptyList();
   }
 

@@ -7,7 +7,7 @@
  */
 package com.intellij.lang.jsgraphql;
 
-import com.intellij.lang.Language;
+import consulo.language.Language;
 
 public class GraphQLLanguage extends Language {
   public static final GraphQLLanguage INSTANCE = new GraphQLLanguage();

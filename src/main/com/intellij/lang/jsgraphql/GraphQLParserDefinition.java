@@ -7,22 +7,25 @@
  */
 package com.intellij.lang.jsgraphql;
 
-import com.intellij.lang.ASTNode;
-import com.intellij.lang.ParserDefinition;
-import com.intellij.lang.PsiParser;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.Language;
+import consulo.language.ast.ASTNode;
+import consulo.language.parser.ParserDefinition;
+import consulo.language.parser.PsiParser;
 import com.intellij.lang.jsgraphql.psi.GraphQLElementTypes;
 import com.intellij.lang.jsgraphql.psi.GraphQLExtendedElementTypes;
 import com.intellij.lang.jsgraphql.psi.GraphQLFile;
-import com.intellij.lexer.Lexer;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Key;
-import com.intellij.psi.FileViewProvider;
-import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.tree.IFileElementType;
-import com.intellij.psi.tree.TokenSet;
-import org.jetbrains.annotations.NotNull;
+import com.intellij.lang.jsgraphql.psi.impl.GraphQLElementTypesFactory;
+import consulo.language.lexer.Lexer;
+import consulo.util.dataholder.Key;
+import consulo.language.file.FileViewProvider;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.ast.IFileElementType;
+import consulo.language.ast.TokenSet;
+import consulo.language.version.LanguageVersion;
 
+@ExtensionImpl
 public final class GraphQLParserDefinition implements ParserDefinition {
 
   public static final Key<Boolean> GRAPHQL_ACTIVATED = Key.create("graphql.activated");
@@ -30,47 +33,52 @@ public final class GraphQLParserDefinition implements ParserDefinition {
   public static final IFileElementType FILE = new IFileElementType("GRAPHQL", GraphQLLanguage.INSTANCE);
 
   @Override
-  public @NotNull Lexer createLexer(Project project) {
+  public Language getLanguage() {
+    return GraphQLLanguage.INSTANCE;
+  }
+
+  @Override
+  public Lexer createLexer(LanguageVersion languageVersion) {
     return new GraphQLLexerAdapter();
   }
 
   @Override
-  public @NotNull TokenSet getWhitespaceTokens() {
+  public TokenSet getWhitespaceTokens(LanguageVersion languageVersion) {
     return GraphQLExtendedElementTypes.WHITE_SPACES;
   }
 
   @Override
-  public @NotNull TokenSet getCommentTokens() {
+  public TokenSet getCommentTokens(LanguageVersion languageVersion) {
     return GraphQLExtendedElementTypes.COMMENTS;
   }
 
   @Override
-  public @NotNull TokenSet getStringLiteralElements() {
+  public TokenSet getStringLiteralElements(LanguageVersion languageVersion) {
     return GraphQLExtendedElementTypes.STRING_LITERALS;
   }
 
   @Override
-  public @NotNull PsiParser createParser(final Project project) {
+  public PsiParser createParser(LanguageVersion languageVersion) {
     return new GraphQLParser();
   }
 
   @Override
-  public @NotNull IFileElementType getFileNodeType() {
+  public IFileElementType getFileNodeType() {
     return FILE;
   }
 
   @Override
-  public @NotNull PsiFile createFile(@NotNull FileViewProvider viewProvider) {
+  public PsiFile createFile(FileViewProvider viewProvider) {
     return new GraphQLFile(viewProvider);
   }
 
   @Override
-  public @NotNull SpaceRequirements spaceExistenceTypeBetweenTokens(ASTNode left, ASTNode right) {
+  public SpaceRequirements spaceExistenceTypeBetweenTokens(ASTNode left, ASTNode right) {
     return SpaceRequirements.MAY;
   }
 
   @Override
-  public @NotNull PsiElement createElement(ASTNode node) {
-    return GraphQLElementTypes.Factory.createElement(node);
+  public PsiElement createElement(ASTNode node) {
+    return GraphQLElementTypesFactory.createElement(node);
   }
 }
