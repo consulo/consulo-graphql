@@ -30,6 +30,8 @@
         <module>core</module>
         <module>langInjection</module>
         <module>yaml</module>
+        <module>javascript</module>
+        <module>nodejs</module>
         <module>plugin</module>
     </modules>
 </project>

@@ -11,6 +11,8 @@
 
     <depends>consulo.json</depends>
     <depends optional="true">org.jetbrains.plugins.yaml</depends>
+    <depends optional="true">consulo.javascript</depends>
+    <depends optional="true">consulo.nodejs</depends>
 
     <tags>
         <tag>custom.language</tag>
