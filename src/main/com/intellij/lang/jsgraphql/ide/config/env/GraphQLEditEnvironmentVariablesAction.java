@@ -10,6 +10,8 @@ import consulo.annotation.component.ActionImpl;
 import consulo.annotation.component.ActionParentRef;
 import consulo.annotation.component.ActionRef;
 import consulo.application.concurrent.coroutine.ReadLock;
+import consulo.codeEditor.Editor;
+import consulo.document.FileDocumentManager;
 import consulo.localize.LocalizeValue;
 import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
@@ -41,6 +43,16 @@ public final class GraphQLEditEnvironmentVariablesAction extends AnAction implem
   @Override
   public Coroutine<?, ?> updateAsync(AnActionEvent e) {
     return ActionSafeReadLock.<Object, Object>run(e, presentation -> {
+      // a local file shown in an editor is the file of the context, known without the lock: one which is neither a config
+      // nor, in the toolbar, a GraphQL file has no environment
+      Editor editor = e.getData(Editor.KEY);
+      VirtualFile file = editor != null ? FileDocumentManager.getInstance().getFile(editor.getDocument()) : null;
+      boolean noEnvironment = e.getData(Project.KEY) != null &&
+                              file != null && file.isValid() && file.isInLocalFileSystem() &&
+                              !GraphQLConfigConstants.CONFIG_NAMES.contains(file.getName()) &&
+                              !(GraphQLFileType.isGraphQLFile(file) && ActionPlaces.EDITOR_TOOLBAR.equals(e.getPlace()));
+      presentation.setEnabledAndVisible(!noEnvironment);
+    }, presentation -> {
       Project project = e.getData(Project.KEY);
       if (project == null) return;
       VirtualFile virtualFile = e.getData(VirtualFile.KEY);
