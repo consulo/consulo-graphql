@@ -1,5 +1,6 @@
 package com.intellij.lang.jsgraphql.ide.notifications;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.lang.jsgraphql.GraphQLConstants;
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLConfigEndpoint;
 import com.intellij.lang.jsgraphql.ide.introspection.GraphQLIntrospectionService;
@@ -62,7 +63,7 @@ public final class GraphQLNotificationUtil {
           @RequiredUIAccess
           @Override
           public void actionPerformed(AnActionEvent e, Notification notification) {
-            FileEditorManager.getInstance(project).openFile(configFile, true);
+            FileEditorManager.getInstance(project).openFileAsync(configFile, true);
           }
         });
     }
@@ -90,7 +91,7 @@ public final class GraphQLNotificationUtil {
           .createFileFromText("query-error.txt", PlainTextLanguage.INSTANCE, errorText);
         VirtualFile virtualFile = file.getVirtualFile();
         if (virtualFile != null) {
-          OpenFileDescriptorFactory.getInstance(project).newBuilder(virtualFile).build().navigate(true);
+          NavigationRunner.navigate(project, OpenFileDescriptorFactory.getInstance(project).newBuilder(virtualFile).build(), true);
         }
       }
     });

@@ -1,5 +1,6 @@
 package com.intellij.lang.jsgraphql.ide.introspection.source;
 
+import consulo.navigation.NavigationRunner;
 import com.google.gson.JsonSyntaxException;
 import com.intellij.json.JsonFileType;
 import com.intellij.lang.jsgraphql.icons.GraphQLIcons;
@@ -63,7 +64,7 @@ public class GraphQLGeneratedSourcesEditorNotificationProvider implements Editor
       String stackTrace = ExceptionUtil.getThrowableText(error);
       PsiFile stackTraceFile = PsiFileFactory.getInstance(myProject)
         .createFileFromText("sdl-generation-error.txt", PlainTextLanguage.INSTANCE, stackTrace);
-      OpenFileDescriptorFactory.getInstance(myProject).newBuilder(stackTraceFile.getVirtualFile()).build().navigate(true);
+      NavigationRunner.navigate(myProject, OpenFileDescriptorFactory.getInstance(myProject).newBuilder(stackTraceFile.getVirtualFile()).build(), true);
     });
     builder.withAction(GraphQLLocalize.graphqlNotificationSdlGenerationHideNotificationAction(), event -> {
       fileEditor.putUserData(HIDE_ERROR_KEY, true);

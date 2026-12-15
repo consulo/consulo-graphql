@@ -77,7 +77,7 @@ public class GraphQLOpenConfigAction extends AnAction {
     }
     if (configFile != null) {
       FileEditorManager fileEditorManager = FileEditorManager.getInstance(project);
-      fileEditorManager.openFile(configFile, true, true);
+      fileEditorManager.openFileAsync(configFile, true, true);
     }
     else if (config != null) {
       // TODO: create and show in-memory config

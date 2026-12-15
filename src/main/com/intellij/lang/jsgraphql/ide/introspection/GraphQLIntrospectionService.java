@@ -370,7 +370,7 @@ public final class GraphQLIntrospectionService implements Disposable {
                 @Override
                 public void actionPerformed(AnActionEvent e, Notification notification) {
                   if (schemaFile.isValid()) {
-                    FileEditorManager.getInstance(myProject).openFile(schemaFile, true);
+                    FileEditorManager.getInstance(myProject).openFileAsync(schemaFile, true);
                   }
                   else {
                     notification.expire();

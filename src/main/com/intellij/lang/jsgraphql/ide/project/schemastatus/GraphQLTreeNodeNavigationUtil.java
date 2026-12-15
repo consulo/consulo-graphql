@@ -7,6 +7,7 @@
  */
 package com.intellij.lang.jsgraphql.ide.project.schemastatus;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.json.JsonFileType;
 import com.intellij.lang.jsgraphql.ide.introspection.source.GraphQLGeneratedSourcesManager;
 import com.intellij.lang.jsgraphql.types.language.SourceLocation;
@@ -31,12 +32,15 @@ public final class GraphQLTreeNodeNavigationUtil {
         if (sourceFile == null || project.isDisposed()) {
           return;
         }
-        OpenFileDescriptorFactory.getInstance(project)
-          .newBuilder(sourceFile)
-          .line(location.getLine())
-          .column(location.getColumn())
-          .build()
-          .navigate(true);
+        NavigationRunner.navigate(
+          project,
+          OpenFileDescriptorFactory.getInstance(project)
+            .newBuilder(sourceFile)
+            .line(location.getLine())
+            .column(location.getColumn())
+            .build(),
+          true
+        );
       }, project.getUIAccess());
   }
 

@@ -348,10 +348,15 @@ public final class GraphQLQueryContextHighlightVisitor {
               navigationTarget = operationOrNull.getNameIdentifier();
             }
             FileEditorManager fileEditorManager = FileEditorManager.getInstance(project);
-            fileEditorManager.openFile(psiFile.getVirtualFile(), true, true);
-            editor.getSelectionModel().removeSelection();
-            editor.getCaretModel().moveToOffset(navigationTarget.getTextOffset());
-            editor.getScrollingModel().scrollToCaret(ScrollType.CENTER);
+            int targetOffset = navigationTarget.getTextOffset();
+            fileEditorManager.openFileAsync(psiFile.getVirtualFile(), true, true).whenCompleteAsync((result, error) -> {
+              if (error != null || editor.isDisposed()) {
+                return;
+              }
+              editor.getSelectionModel().removeSelection();
+              editor.getCaretModel().moveToOffset(Math.min(targetOffset, editor.getDocument().getTextLength()));
+              editor.getScrollingModel().scrollToCaret(ScrollType.CENTER);
+            }, project.getUIAccess());
           }
           return;
         }

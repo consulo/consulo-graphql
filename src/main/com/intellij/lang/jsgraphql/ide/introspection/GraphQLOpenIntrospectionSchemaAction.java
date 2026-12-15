@@ -56,7 +56,7 @@ public class GraphQLOpenIntrospectionSchemaAction extends AnAction implements An
     }
     VirtualFile file = StandardFileSystems.local().findFileByPath(outputPath);
     if (file != null) {
-      FileEditorManager.getInstance(project).openFile(file, true);
+      FileEditorManager.getInstance(project).openFileAsync(file, true);
     }
   }
 

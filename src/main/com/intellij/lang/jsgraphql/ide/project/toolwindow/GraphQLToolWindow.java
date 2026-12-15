@@ -1,5 +1,8 @@
 package com.intellij.lang.jsgraphql.ide.project.toolwindow;
 
+import java.util.Objects;
+import consulo.fileEditor.text.TextEditorRequest;
+import consulo.document.FileDocumentManager;
 import com.intellij.json.JsonFileType;
 import com.intellij.lang.jsgraphql.GraphQLConstants;
 import com.intellij.lang.jsgraphql.icons.GraphQLIcons;
@@ -95,7 +98,8 @@ public class GraphQLToolWindow implements ToolWindowFactory, DumbAware {
   @RequiredUIAccess
   private void createToolWindowResultEditor(Project project, ToolWindow toolWindow) {
     LightVirtualFile virtualFile = new LightVirtualFile("GraphQL.result.json", JsonFileType.INSTANCE, "");
-    FileEditor createdEditor = TextEditorProvider.getInstance().createEditor(project, virtualFile);
+    FileEditor createdEditor = TextEditorProvider.getInstance()
+      .create(new TextEditorRequest(project, virtualFile, Objects.requireNonNull(FileDocumentManager.getInstance().getDocument(virtualFile))));
     if (!(createdEditor instanceof TextEditor fileEditor)) {
       return;
     }
@@ -152,7 +156,7 @@ public class GraphQLToolWindow implements ToolWindowFactory, DumbAware {
           VirtualFile queryFile = VirtualFileManager.getInstance().findFileByUrl(fileUrl);
           if (queryFile != null) {
             FileEditorManager fileEditorManager = FileEditorManager.getInstance(project);
-            fileEditorManager.openFile(queryFile, true, true);
+            fileEditorManager.openFileAsync(queryFile, true, true);
           }
         }
       });

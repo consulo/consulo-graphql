@@ -79,7 +79,7 @@ public final class GraphQLConfigFactory {
             CodeStyleManager.getInstance(project).reformat(psiFile);
           }
           if (openEditor) {
-            FileEditorManager.getInstance(project).openFile(configFile, true, true);
+            FileEditorManager.getInstance(project).openFileAsync(configFile, true, true);
           }
           project.getUIAccess().give(() -> Application.get().saveAll());
         }

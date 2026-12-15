@@ -7,6 +7,8 @@
  */
 package com.intellij.lang.jsgraphql.ui;
 
+import java.util.Objects;
+import consulo.fileEditor.text.TextEditorRequest;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonPrimitive;
@@ -354,7 +356,8 @@ public class GraphQLUIProjectService implements Disposable, FileEditorManagerLis
 
     // variables editor
     final LightVirtualFile virtualFile = new LightVirtualFile(GRAPH_QL_VARIABLES_JSON, JsonFileType.INSTANCE, "");
-    final FileEditor variablesFileEditor = TextEditorProvider.getInstance().createEditor(myProject, virtualFile);
+    final FileEditor variablesFileEditor = TextEditorProvider.getInstance()
+      .create(new TextEditorRequest(myProject, virtualFile, Objects.requireNonNull(FileDocumentManager.getInstance().getDocument(virtualFile))));
     Disposer.register(fileEditor, variablesFileEditor);
 
     final EditorEx variablesEditor = (EditorEx)((TextEditor)variablesFileEditor).getEditor();

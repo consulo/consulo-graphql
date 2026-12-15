@@ -7,6 +7,7 @@
  */
 package com.intellij.lang.jsgraphql;
 
+import consulo.ui.UIAccess;
 import com.intellij.lang.jsgraphql.ide.config.GraphQLConfigConstants;
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLConfig;
 import com.intellij.lang.jsgraphql.ide.config.model.GraphQLConfigEndpoint;
@@ -53,15 +54,19 @@ public final class GraphQLUtil {
     VirtualFile scratchFile =
       createScratchFile(project, endpointFile != null ? endpointFile.getPath() : endpoint.getDir().getPath(), endpoint.getProjectName());
     if (openInEditor && scratchFile != null) {
-      FileEditor[] fileEditors = FileEditorManager.getInstance(project).openFile(scratchFile, true);
-      for (FileEditor editor : fileEditors) {
-        if (editor instanceof TextEditor textEditor) {
-          var endpointsModel = textEditor.getEditor().getUserData(GraphQLUIProjectService.GRAPH_QL_ENDPOINTS_MODEL);
-          if (endpointsModel != null) {
-            endpointsModel.setSelectedItem(endpoint);
+      FileEditorManager.getInstance(project).openFileAsync(scratchFile, true).whenCompleteAsync((result, error) -> {
+        if (error != null || result == null) {
+          return;
+        }
+        for (FileEditor editor : result.getEditors()) {
+          if (editor instanceof TextEditor textEditor) {
+            var endpointsModel = textEditor.getEditor().getUserData(GraphQLUIProjectService.GRAPH_QL_ENDPOINTS_MODEL);
+            if (endpointsModel != null) {
+              endpointsModel.setSelectedItem(endpoint);
+            }
           }
         }
-      }
+      }, UIAccess.current());
     }
   }
 

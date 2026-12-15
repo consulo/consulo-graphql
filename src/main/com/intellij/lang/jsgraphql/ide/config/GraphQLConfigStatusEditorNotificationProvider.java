@@ -1,5 +1,6 @@
 package com.intellij.lang.jsgraphql.ide.config;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.lang.jsgraphql.icons.GraphQLIcons;
 import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import consulo.annotation.access.RequiredReadAction;
@@ -67,7 +68,7 @@ public final class GraphQLConfigStatusEditorNotificationProvider implements Edit
         String stackTrace = ExceptionUtil.getThrowableText(cause);
         PsiFile stackTraceFile = PsiFileFactory.getInstance(project)
           .createFileFromText("config-error.txt", PlainTextLanguage.INSTANCE, stackTrace);
-        OpenFileDescriptorFactory.getInstance(project).newBuilder(stackTraceFile.getVirtualFile()).build().navigate(true);
+        NavigationRunner.navigate(project, OpenFileDescriptorFactory.getInstance(project).newBuilder(stackTraceFile.getVirtualFile()).build(), true);
       });
     }
     builder.withAction(GraphQLLocalize.graphqlConfigReload(), event -> {

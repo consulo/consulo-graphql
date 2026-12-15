@@ -326,7 +326,7 @@ public class GraphQLSchemasPanel extends JPanel implements Disposable {
       if (selectedSchemaNode != null) {
         VirtualFile configFile = selectedSchemaNode.getConfigFile();
         if (configFile != null) {
-          FileEditorManager.getInstance(project).openFile(configFile, true);
+          FileEditorManager.getInstance(project).openFileAsync(configFile, true);
         }
       }
     }

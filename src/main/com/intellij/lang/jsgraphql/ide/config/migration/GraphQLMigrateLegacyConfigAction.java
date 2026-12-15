@@ -123,7 +123,7 @@ public final class GraphQLMigrateLegacyConfigAction extends AnAction implements 
       psiDocumentManager.commitDocument(document);
       CodeStyleManager.getInstance(project).reformat(psiFile);
 
-      FileEditorManager.getInstance(project).openFile(newFile, true);
+      FileEditorManager.getInstance(project).openFileAsync(newFile, true);
     });
   }
 }

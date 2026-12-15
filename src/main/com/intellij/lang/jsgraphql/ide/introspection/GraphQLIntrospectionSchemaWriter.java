@@ -204,10 +204,11 @@ public final class GraphQLIntrospectionSchemaWriter {
       return;
     }
 
-    FileEditor[] fileEditors = FileEditorManager.getInstance(project).openFile(file, true, true);
-    if (fileEditors.length == 0 || !(fileEditors[0] instanceof TextEditor)) {
-      showUnableToOpenEditorNotification(file);
-    }
+    FileEditorManager.getInstance(project).openFileAsync(file, true, true).whenCompleteAsync((result, error) -> {
+      if (error != null || result == null || !(result.getFirstEditor() instanceof TextEditor)) {
+        showUnableToOpenEditorNotification(file);
+      }
+    }, UIAccess.current());
   }
 
   @RequiredWriteAction

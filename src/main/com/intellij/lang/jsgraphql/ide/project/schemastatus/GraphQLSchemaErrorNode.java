@@ -7,6 +7,7 @@
  */
 package com.intellij.lang.jsgraphql.ide.project.schemastatus;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.lang.jsgraphql.ide.validation.inspections.GraphQLInspection;
 import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import com.intellij.lang.jsgraphql.schema.GraphQLTypeDefinitionUtil;
@@ -91,7 +92,7 @@ public class GraphQLSchemaErrorNode extends CachingSimpleNode {
         .thenAcceptAsync(file -> {
           VirtualFile virtualFile = file.getVirtualFile();
           if (virtualFile != null && !myProject.isDisposed()) {
-            OpenFileDescriptorFactory.getInstance(myProject).newBuilder(virtualFile).build().navigate(true);
+            NavigationRunner.navigate(myProject, OpenFileDescriptorFactory.getInstance(myProject).newBuilder(virtualFile).build(), true);
           }
         }, myProject.getUIAccess());
     }
