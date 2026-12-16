@@ -283,7 +283,7 @@ public final class GraphQLSchemaProvider implements Disposable {
       GraphQLFileType.INSTANCE,
       file -> {
         PsiFile psiFile = PsiManager.getInstance(project).findFile(file);
-        return psiFile != null ? processor.process(psiFile) : true;
+        return psiFile != null ? processor.test(psiFile) : true;
       },
       GlobalSearchScope.getScopeRestrictedByFileTypes(scope, GraphQLFileType.INSTANCE)
     );
