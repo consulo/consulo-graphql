@@ -15,7 +15,6 @@ import consulo.application.util.registry.Registry;
 import consulo.component.ProcessCanceledException;
 import consulo.document.Document;
 import consulo.document.FileDocumentManager;
-import consulo.fileEditor.FileEditor;
 import consulo.fileEditor.FileEditorManager;
 import consulo.fileEditor.TextEditor;
 import consulo.ide.action.CreateFileAction;
@@ -38,7 +37,7 @@ import consulo.util.concurrent.coroutine.CoroutineScope;
 import consulo.util.dataholder.Key;
 import consulo.util.io.FileUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.util.lang.ref.SimpleReference;
 import consulo.virtualFileSystem.VirtualFile;
 import jakarta.inject.Inject;
@@ -156,7 +155,7 @@ public final class GraphQLIntrospectionSchemaWriter {
   }
 
   @RequiredUIAccess
-  private static <T> T runUndoTransparentWriteAction(@RequiredWriteAction ThrowableSupplier<T, IOException> action) {
+  private static <T> T runUndoTransparentWriteAction(@RequiredWriteAction ThrowingSupplier<T, IOException> action) {
     SimpleReference<T> result = SimpleReference.create();
     CommandProcessor.getInstance().runUndoTransparentAction(() -> {
       try {
