@@ -21,7 +21,7 @@ import consulo.component.ProcessCanceledException;
 import consulo.component.messagebus.MessageBusConnection;
 import consulo.disposer.Disposable;
 import consulo.fileEditor.FileEditorManager;
-import consulo.language.editor.inspection.scheme.Profile;
+import consulo.language.editor.inspection.scheme.InspectionProfile;
 import consulo.language.editor.inspection.scheme.event.ProfileChangeAdapter;
 import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
@@ -146,7 +146,7 @@ public class GraphQLSchemasPanel extends JPanel implements Disposable {
 
     connection.subscribe(ProfileChangeAdapter.class, new ProfileChangeAdapter() {
       @Override
-      public void profileChanged(@Nullable Profile profile) {
+      public void profileChanged(@Nullable InspectionProfile profile) {
         updateTree();
       }
     });
