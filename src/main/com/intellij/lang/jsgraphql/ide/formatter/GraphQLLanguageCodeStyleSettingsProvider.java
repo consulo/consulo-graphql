@@ -7,81 +7,26 @@
  */
 package com.intellij.lang.jsgraphql.ide.formatter;
 
-import com.intellij.lang.jsgraphql.GraphQLConstants;
+import com.intellij.lang.jsgraphql.GraphQLFileType;
 import com.intellij.lang.jsgraphql.GraphQLLanguage;
+import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.configurable.Configurable;
 import consulo.language.Language;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.setting.IndentOptionsEditor;
-import consulo.language.codeStyle.setting.LanguageCodeStyleSettingsProvider;
-import consulo.language.codeStyle.ui.setting.CodeStyleAbstractConfigurable;
-import consulo.language.codeStyle.ui.setting.CodeStyleAbstractPanel;
-import consulo.language.codeStyle.ui.setting.TabbedLanguageCodeStylePanel;
-import consulo.localize.LocalizeValue;
-import org.jspecify.annotations.Nullable;
+import consulo.language.codeStyle.property.CodeStyleDescription;
+import consulo.language.codeStyle.property.LanguageCodeStyleProvider;
+import consulo.language.codeStyle.property.StandardCodeStylePages;
+import consulo.language.codeStyle.property.StandardIndents;
 
 @ExtensionImpl
-public final class GraphQLLanguageCodeStyleSettingsProvider extends LanguageCodeStyleSettingsProvider {
-
-  private static final String SAMPLE = """
-    query Hero($episode: Episode!, $withFriends: Boolean!) {
-        hero(episode: $episode) {
-            name
-            ...HeroDetails
-            acquaintances: friends @include(if: $withFriends) {
-                name
-            }
-        }
-    }""";
-
+public final class GraphQLLanguageCodeStyleSettingsProvider implements LanguageCodeStyleProvider {
   @Override
   public Language getLanguage() {
     return GraphQLLanguage.INSTANCE;
   }
 
   @Override
-  public @Nullable IndentOptionsEditor getIndentOptionsEditor() {
-    return new IndentOptionsEditor();
-  }
-
-  @Override
-  public String getCodeSample(SettingsType settingsType) {
-    return SAMPLE;
-  }
-
-  @Override
-  public Configurable createSettingsPage(CodeStyleSettings baseSettings,
-                                         CodeStyleSettings modelSettings) {
-    return new GraphQLCodeStyleConfigurable(baseSettings, modelSettings);
-  }
-
-  @Override
-  public LocalizeValue getConfigurableDisplayName() {
-    return GraphQLLanguage.INSTANCE.getDisplayName();
-  }
-
-  static class GraphQLCodeStyleConfigurable extends CodeStyleAbstractConfigurable {
-
-    public GraphQLCodeStyleConfigurable(CodeStyleSettings settings, CodeStyleSettings cloneSettings) {
-      super(settings, cloneSettings, LocalizeValue.of(GraphQLConstants.GraphQL));
-    }
-
-    @Override
-    protected CodeStyleAbstractPanel createPanel(CodeStyleSettings settings) {
-      return new GraphQLCodeStylePanel(getCurrentSettings(), settings);
-    }
-  }
-
-  private static class GraphQLCodeStylePanel extends TabbedLanguageCodeStylePanel {
-
-    protected GraphQLCodeStylePanel(CodeStyleSettings currentSettings, CodeStyleSettings settings) {
-      super(GraphQLLanguage.INSTANCE, currentSettings, settings);
-    }
-
-    @Override
-    protected void initTabs(CodeStyleSettings settings) {
-      addIndentOptionsTab(settings);
-    }
+  public void describe(CodeStyleDescription description) {
+    description.indents(StandardIndents.BASIC);
+    description.page(StandardCodeStylePages.INDENTS).sample(GraphQLLocalize.codestyleSample(), GraphQLFileType.INSTANCE);
   }
 }

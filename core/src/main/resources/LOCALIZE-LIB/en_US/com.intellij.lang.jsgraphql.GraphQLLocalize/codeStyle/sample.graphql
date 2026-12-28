@@ -1,0 +1,9 @@
+query Hero($episode: Episode!, $withFriends: Boolean!) {
+    hero(episode: $episode) {
+        name
+        ...HeroDetails
+        acquaintances: friends @include(if: $withFriends) {
+            name
+        }
+    }
+}

@@ -3,7 +3,7 @@ open module consulo.graphql.core {
     requires consulo.language.impl;
     requires consulo.language.editor.refactoring.api;
     requires consulo.language.spellchecker.api;
-    requires consulo.language.code.style.ui.api;
+    requires consulo.language.code.style.api;
     requires consulo.http.api;
     requires consulo.endpoint.api;
     requires consulo.ui.ex.awt.api;
