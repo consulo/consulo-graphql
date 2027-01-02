@@ -15,9 +15,8 @@
  */
 package com.intellij.lang.jsgraphql.ide.validation.fixes;
 
-import consulo.codeEditor.Editor;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.refactoring.NamesValidator;
 import consulo.language.editor.refactoring.rename.RenameProcessor;
@@ -27,9 +26,8 @@ import consulo.language.psi.PsiNamedElement;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
-public class GraphQLRenameElementFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class GraphQLRenameElementFix extends LocalQuickFixOnPsiElement {
   private static final Logger LOG = Logger.getInstance(GraphQLRenameElementFix.class);
 
   private final String myNewName;
@@ -49,10 +47,9 @@ public class GraphQLRenameElementFix extends LocalQuickFixAndIntentionActionOnPs
   @Override
   public void invoke(Project project,
                      PsiFile file,
-                     @Nullable Editor editor,
                      PsiElement startElement,
                      PsiElement endElement) {
-    if (isAvailable(project, null, file)) {
+    if (isAvailable()) {
       LOG.assertTrue(file == startElement.getContainingFile());
       if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
       RenameProcessor processor = new RenameProcessor(project, startElement, myNewName, false, false);

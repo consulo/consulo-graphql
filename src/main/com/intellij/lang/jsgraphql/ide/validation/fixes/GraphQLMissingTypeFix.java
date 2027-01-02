@@ -7,33 +7,34 @@
  */
 package com.intellij.lang.jsgraphql.ide.validation.fixes;
 
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import com.intellij.lang.jsgraphql.GraphQLLanguage;
 import com.intellij.lang.jsgraphql.localize.GraphQLLocalize;
 import com.intellij.lang.jsgraphql.psi.GraphQLDefinition;
 import com.intellij.lang.jsgraphql.psi.GraphQLIdentifier;
 import com.intellij.lang.jsgraphql.psi.GraphQLInputValueDefinition;
-import consulo.document.Document;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.util.EditorModificationUtil;
-import consulo.localize.LocalizeValue;
-import consulo.project.Project;
-import consulo.util.lang.StringUtil;
+import consulo.document.Document;
+import consulo.language.codeStyle.CodeStyleManager;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
+import consulo.language.editor.util.PsiEditorUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiFileFactory;
 import consulo.language.psi.PsiWhiteSpace;
-import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.util.PsiEditorUtil;
 import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
+import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Fix to create a new type definition while authoring schemas as SDL.
  */
-public class GraphQLMissingTypeFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class GraphQLMissingTypeFix extends EditorQuickFixOnPsiElement {
 
   private final GraphQLTypeKind typeKind;
   private final String typeName;

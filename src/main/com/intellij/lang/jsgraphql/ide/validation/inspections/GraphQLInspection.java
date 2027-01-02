@@ -1,32 +1,33 @@
 package com.intellij.lang.jsgraphql.ide.validation.inspections;
 
+import com.intellij.lang.jsgraphql.GraphQLLanguage;
+import com.intellij.lang.jsgraphql.ide.validation.GraphQLProblemGroup;
+import com.intellij.lang.jsgraphql.schema.library.GraphQLLibraryManager;
 import consulo.language.Language;
-import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
-import consulo.language.editor.rawHighlight.HighlightDisplayKey;
-import consulo.language.editor.highlight.HighlightingLevelManager;
-import consulo.language.editor.intention.EmptyIntentionAction;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.inspection.scheme.InspectionProfile;
-import consulo.language.editor.inspection.InspectionSuppressor;
-import consulo.language.editor.inspection.LocalInspectionTool;
-import consulo.language.editor.inspection.SuppressionUtil;
-import consulo.language.editor.inspection.scheme.LocalInspectionToolWrapper;
 import consulo.language.editor.annotation.AnnotationBuilder;
 import consulo.language.editor.annotation.AnnotationHolder;
 import consulo.language.editor.annotation.HighlightSeverity;
 import consulo.language.editor.annotation.ProblemGroup;
+import consulo.language.editor.highlight.HighlightingLevelManager;
+import consulo.language.editor.inspection.InspectionSuppressor;
+import consulo.language.editor.inspection.LocalInspectionTool;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.SuppressionUtil;
+import consulo.language.editor.inspection.scheme.InspectionProfile;
+import consulo.language.editor.inspection.scheme.InspectionProjectProfileManager;
+import consulo.language.editor.inspection.scheme.LocalInspectionToolWrapper;
+import consulo.language.editor.intention.EmptyIntentionAction;
+import consulo.language.editor.rawHighlight.HighlightDisplayKey;
+import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
 import consulo.language.inject.InjectedLanguageManager;
-import com.intellij.lang.jsgraphql.GraphQLLanguage;
-import com.intellij.lang.jsgraphql.ide.validation.GraphQLProblemGroup;
-import com.intellij.lang.jsgraphql.schema.library.GraphQLLibraryManager;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.virtualFileSystem.VirtualFile;
-import consulo.language.editor.inspection.scheme.InspectionProjectProfileManager;
-import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
 import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -147,7 +148,7 @@ public abstract class GraphQLInspection extends LocalInspectionTool {
                                                                     String message,
                                                                     @Nullable Class<? extends GraphQLInspection> inspectionClass) {
     HighlightSeverity severity = HighlightSeverity.ERROR;
-    List<IntentionAction> fixes = new ArrayList<>();
+    List<LocalQuickFix> fixes = new ArrayList<>();
     ProblemGroup problemGroup = null;
 
     if (inspectionClass != null) {
@@ -184,7 +185,7 @@ public abstract class GraphQLInspection extends LocalInspectionTool {
       builder = builder.problemGroup(problemGroup);
     }
 
-    for (IntentionAction fix : fixes) {
+    for (LocalQuickFix fix : fixes) {
       builder = builder.withFix(fix);
     }
     return builder;
